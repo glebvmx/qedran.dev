@@ -111,10 +111,57 @@ func TestHomepage(t *testing.T) {
 		`<html lang="en">`, `rel="canonical" href="` + base + `"`,
 		`property="og:url" content="` + base + `"`, `property="og:image" content="` + base + `brand/social-1200x630.png"`,
 		"Designed for AI. <span>Verified by mathematics.</span>", "Quod Erat Demonstrandum.", "Full compiler correctness remains open.",
-		`<div id="trace">`, "max(42, 128) → 128", `id="right" class="chosen"`,
+		`<div id="trace">`, "decrement(2) → Some(1)", `id="forwarded" class="chosen"`,
+		"IP Prefix example © 2026 glebvmx", "forward/specs/Lib.antt#L44-L45", "forward/specs/Lib.antt#L47-L48",
 	} {
 		if !strings.Contains(string(out), want) {
 			t.Errorf("missing rendered content %q", want)
 		}
+	}
+}
+
+func TestHopCounter(t *testing.T) {
+	// Use a disposable copy so the test script never ships to visitors.
+	dir := t.TempDir()
+	page := read(t, "docs/index.html")
+	const check = `<script>
+window.addEventListener("DOMContentLoaded", () => {
+  const slider = document.getElementById("hops");
+  const matches = n => {
+    const value = n < 2 ? "None" : "Some(" + (n - 1) + ")";
+    return slider.valueAsNumber === n &&
+      document.getElementById("count").textContent === String(n) &&
+      document.getElementById("result").value === "decrement(" + n + ") → " + value &&
+      document.querySelectorAll("pre .chosen").length === 1 &&
+      document.querySelector("pre .chosen").id === (n < 2 ? "expired" : "forwarded");
+  };
+  for (let n = 0; n < 256; n++) {
+    slider.value = n;
+    slider.dispatchEvent(new Event("input", {bubbles: true}));
+    if (!matches(n)) return;
+  }
+  for (const n of [0, 1, 2, 64, 255]) {
+    document.querySelector('[data-hops="' + n + '"]').click();
+    if (!matches(n)) return;
+  }
+  document.body.dataset.checked = "256+5";
+});
+</script>`
+	files := map[string]string{
+		"index.html": strings.Replace(page, "</body>", check+"</body>", 1),
+		"example.js": read(t, "docs/example.js"),
+	}
+	for name, data := range files {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(data), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	out, err := exec.Command("google-chrome", "--headless", "--disable-gpu",
+		"--user-data-dir="+t.TempDir(), "--dump-dom", "file://"+filepath.Join(dir, "index.html")).Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(out), `data-checked="256+5"`) {
+		t.Fatal("hop counter, branch highlighting or preset check failed")
 	}
 }

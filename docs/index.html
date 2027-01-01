@@ -49,28 +49,36 @@
 <section id="example" class="dark">
 <div class="wrap split">
 <div>
-<p class="eyebrow"><i></i> The contract</p>
-<h2>Which byte wins?</h2>
-<p>The function returns the larger of two bytes. The <code>ensures</code> clause states that the result must match <a href="https://github.com/glebvmx/rattler/blob/85628351e7898becb679b33a164eec7535bf0a24/rattle/tests/programs/separate/a/specs/Lib.antt#L8-L9">the specification</a> for every input pair.</p>
-<p>Move the sliders to trace one execution. The <a href="https://github.com/glebvmx/rattler/blob/85628351e7898becb679b33a164eec7535bf0a24/rattle/tests/programs/separate/a/proofs/Lib.antt#L21-L22">AnTT proof</a> covers both branches, including ties.</p>
+<p class="eyebrow"><i></i> IP Prefix · Forwarding</p>
+<h2>One more hop?</h2>
+<p>Each router uses one hop from a packet’s budget. The <strong>IP Prefix</strong> library checks the IPv4 TTL or IPv6 Hop Limit before subtracting one.</p>
+<p>Try <code>1</code>, then <code>2</code>. At zero or one, the counter expires. At two, the function returns one remaining hop.</p>
+<p>The <code>ensures</code> clause ties the result to <a href="https://github.com/glebvmx/rattler-ip/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/forward/specs/Lib.antt#L9-L10">the specification</a>. The AnTT lemmas <a href="https://github.com/glebvmx/rattler-ip/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/forward/specs/Lib.antt#L44-L45">expires</a> and <a href="https://github.com/glebvmx/rattler-ip/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/forward/specs/Lib.antt#L47-L48">forwarded</a> cover the counter rule. Routing and packet delivery are outside that claim.</p>
 </div>
 <div class="editor">
-<div class="file"><span><b>∎</b> lib.rt</span><a href="https://github.com/glebvmx/rattler/blob/85628351e7898becb679b33a164eec7535bf0a24/rattle/tests/programs/separate/a/src/lib.rt#L23-L29">Source ↗</a></div>
-<pre><code><span class="attr">#[inline]
-#[total]</span>
-<span class="kw">pub fn</span> <strong>max</strong>(x: u8, y: u8) -&gt; u8
-    <span class="kw">ensures</span> { result ≡ specs.larger x y }
+<div class="file"><span><b>∎</b> forward/src/lib.rt</span><a href="https://github.com/glebvmx/rattler-ip/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/forward/src/lib.rt#L8-L12">Source ↗</a></div>
+<pre><code><span class="kw">pub fn</span> <strong>decrement</strong>(hops: u8) -&gt; Option&lt;u8&gt;
+    <span class="kw">ensures</span> { result ≡ specs.next hops }
 {
-    <span class="kw">if</span> x &lt; y { <span id="right">y</span> } <span class="kw">else</span> { <span id="left">x</span> }
+    <span class="kw">if</span> hops &lt;= 1 {
+        <span id="expired">None</span>
+    } <span class="kw">else</span> {
+        <span id="forwarded">Some(hops - 1)</span>
+    }
 }</code></pre>
 <div id="trace" hidden>
-<div class="sliders">
-<label>x <input id="x" type="range" min="0" max="255" value="42"><span id="xv">42</span></label>
-<label>y <input id="y" type="range" min="0" max="255" value="128"><span id="yv">128</span></label>
+<label for="hops">Hops <input id="hops" type="range" min="0" max="255" value="2"><span id="count">2</span></label>
+<div class="presets" role="group" aria-label="Try a hop count">
+<button type="button" data-hops="0">0</button>
+<button type="button" data-hops="1">1</button>
+<button type="button" data-hops="2">2</button>
+<button type="button" data-hops="64">64</button>
+<button type="button" data-hops="255">255</button>
 </div>
-<output for="x y" id="result"></output>
+<output for="hops" id="result"></output>
+<small>JavaScript illustration. The browser does not run AnTT.</small>
 </div>
-<noscript>max(42, 128) → 128</noscript>
+<noscript>decrement(1) → None · decrement(2) → Some(1)</noscript>
 </div>
 </div>
 </section>
@@ -89,7 +97,7 @@
 </section>
 </main>
 <footer class="wrap">
-<span>Code example © 2026 Anthropic PBC</span>
+<span><a href="https://github.com/glebvmx/rattler-ip/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/NOTICE">IP Prefix example © 2026 glebvmx</a></span>
 <a href="./LICENSE.txt">Apache-2.0</a>
 <a href="./NOTICE.txt">NOTICE</a>
 <a href="https://github.com/glebvmx/qedran.dev">Site source ↗</a>
