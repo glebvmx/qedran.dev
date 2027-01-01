@@ -33,7 +33,17 @@ func TestAssets(t *testing.T) {
 	}
 }
 
-const base = "https://glebvmx.github.io/qedran.dev/"
+const base = "https://qedran.dev/"
+func TestPagesDomain(t *testing.T) {
+	if "https://"+strings.TrimSpace(read(t, "docs/CNAME"))+"/" != base {
+		t.Fatal("Pages domain must match the canonical origin")
+	}
+	for _, path := range []string{"docs/index.html", "docs/ru/index.html", "docs/sitemap.xml", "README.md"} {
+		if strings.Contains(read(t, path), "glebvmx.github.io/qedran.dev") {
+			t.Errorf("obsolete Pages origin in %s", path)
+		}
+	}
+}
 
 func TestEnglishOnly(t *testing.T) {
 	sitemap := read(t, "docs/sitemap.xml")
@@ -99,6 +109,7 @@ func TestHomepage(t *testing.T) {
 	}
 	for _, want := range []string{
 		`<html lang="en">`, `rel="canonical" href="` + base + `"`,
+		`property="og:url" content="` + base + `"`, `property="og:image" content="` + base + `rattler.png"`,
 		`<div id="trace">`, "max(42, 128) → 128", `id="right" class="chosen"`,
 	} {
 		if !strings.Contains(string(out), want) {
