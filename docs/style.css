@@ -1,7 +1,7 @@
 :root {
-  --ink: #041338;
-  --paper: #fcfaf2;
-  --gold: #ffbe00;
+  --ink: #062b4c;
+  --paper: #ffffff;
+  --gold: #ffb621;
   --line: #d6d7d2;
   --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
@@ -14,28 +14,22 @@ header, nav, .actions, footer, .file, .links a, .eyebrow { display: flex; align-
 header, .file, .links a { justify-content: space-between }
 header { min-height: 86px; border-bottom: 1px solid var(--line) }
 header a, .actions a, .file a, .links a { text-decoration: none; font-weight: 600 }
-.brand { font: bold 26px Georgia, serif; letter-spacing: -.05em }
-.brand span { color: var(--gold); margin-right: 4px }
+.brand { display: flex; gap: 8px; align-items: center; font-size: 22px; letter-spacing: -.04em }
 nav { gap: clamp(18px, 3vw, 42px); font-size: 15px }
 nav a:hover, .quiet:hover, .file a:hover { text-decoration: underline }
 .hero, .split { display: grid; align-items: center; gap: 6% }
-.hero { grid-template-columns: 52% 42%; padding-block: clamp(42px,6.3vw,92px) }
+.hero { grid-template-columns: 61% 33%; padding-block: clamp(42px,6.3vw,92px) }
 .eyebrow { gap: 12px; margin: 0; font: 600 12px/1.4 var(--mono); letter-spacing: .13em; text-transform: uppercase }
 .eyebrow i { width: 28px; height: 2px; background: var(--gold) }
-h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 500; letter-spacing: -.065em; line-height: 1.04 }
-h1 { font-size: clamp(78px, 10.4vw, 144px); margin: .11em 0 .16em }
-h1 span { font: .33em/1 var(--mono); color: var(--gold); margin-left: .18em }
-.slogan { max-width: 25ch; margin: 0; font-size: clamp(24px, 2.6vw, 36px); line-height: 1.24; letter-spacing: -.04em; text-wrap: balance }
+h1, h2 { font-weight: 700; letter-spacing: -.05em; line-height: 1.08 }
+h1 { font-size: clamp(32px, 4.5vw, 57px); margin: .5em 0 }
+h1 span { display: block }
+.slogan { max-width: 52ch; margin: 0; font-size: clamp(17px, 1.5vw, 20px); line-height: 1.55 }
 .actions { gap: 30px; flex-wrap: wrap; margin-top: 36px; font-size: 16px }
 .button { display: inline-flex; align-items: center; gap: 28px; background: var(--gold); padding: 14px 23px; border-radius: 6px }
 .button:hover { background: #ffd45a }
 .button span { font-size: 22px; line-height: 1 }
-.drawing { position: relative; isolation: isolate; display: grid; place-items: center }
-.drawing::before, .drawing::after, .ring { position: absolute; content: ""; z-index: -1 }
-.drawing::before { inset: -4%; background: radial-gradient(#04133838 1px, transparent 1.2px) center / 18px 18px; mask-image: radial-gradient(ellipse, black 45%, transparent 73%) }
-.ring { inset: 5%; border-radius: 50%; border: 1px dashed #9198a780 }
-.drawing::after { inset: 13%; background: #ffdc713b; border-radius: 50% }
-.drawing img { width: 100%; height: auto; display: block }
+.drawing img { display: block; width: 100%; height: auto }
 .dark { background: var(--ink); color: var(--paper) }
 .split { grid-template-columns: 40% 53%; gap: 7%; padding-block: clamp(60px,7vw,100px) }
 h2 { margin: 22px 0; font-size: clamp(40px,4.5vw,66px); text-wrap: balance }
@@ -72,12 +66,13 @@ footer span { margin-right: auto }
   nav { gap: 16px; font-size: 14px }
   nav a:first-child { display: none }
   .hero { grid-template-columns: 1fr; gap: 18px; text-align: center }
-  .hero .eyebrow, .actions { justify-content: center }
-  h1 { font-size: clamp(67px,20vw,114px) }
+  .hero .eyebrow { display: none }
+  .actions { justify-content: center; flex-wrap: wrap }
+  h1 { font-size: clamp(24px,7.5vw,46px) }
   .slogan { margin: auto }
   .actions { margin-top: 25px; font-size: 15px }
   .button { padding: 12px 16px; gap: 15px }
-  .drawing { width: min(75%,300px); margin: auto }
+  .drawing { grid-row: 1; width: min(100%,212px); margin: auto }
   .file, #trace, pre { padding: 16px }
   .sliders { display: grid; gap: 4px }
   footer { gap: 14px }
@@ -88,4 +83,12 @@ footer span { margin-right: auto }
   .eyebrow { font-size: 11px; letter-spacing: .08em }
   .actions { gap: 14px; font-size: 14px }
   pre { font-size: clamp(10px,2.65vw,13px); padding: 15px 10px }
+}
+
+@media (prefers-color-scheme: dark) {
+  body { background: #0d1117; color: #f0f6fc }
+  .brand img { content: url("./brand/micro-dark.svg") }
+  .button, .links a:hover { color: var(--ink) }
+  .dark { background: #102743 }
+  :root { --line: #354357 }
 }
