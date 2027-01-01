@@ -1,96 +1,13 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Qedran ∎ — Язык системного программирования с формальной верификацией.</title>
-<meta name="description" content="Язык системного программирования с формальной верификацией. Изучите контракт, доказательство AnTT и исходный код.">
-<link rel="canonical" href="https://glebvmx.github.io/qedran.dev/ru/">
-<link rel="alternate" hreflang="en" href="https://glebvmx.github.io/qedran.dev/">
-<link rel="alternate" hreflang="ru" href="https://glebvmx.github.io/qedran.dev/ru/">
-<link rel="alternate" hreflang="x-default" href="https://glebvmx.github.io/qedran.dev/">
-<meta property="og:title" content="Qedran ∎">
-<meta property="og:description" content="Язык системного программирования с формальной верификацией.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://glebvmx.github.io/qedran.dev/ru/">
-<meta property="og:image" content="https://glebvmx.github.io/qedran.dev/rattler.png">
-<link rel="icon" href="../rattler.png">
-<link rel="stylesheet" href="../style.css">
-<script src="../example.js" defer></script>
+<title>Qedran</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://glebvmx.github.io/qedran.dev/">
+<meta http-equiv="refresh" content="0; url=../">
 </head>
-<body id="top">
-<header class="wrap">
-<a class="brand" href="#top"><span aria-hidden="true">∎</span> Qedran</a>
-<nav aria-label="Навигация">
-<a href="#example">Пример</a>
-<a href="#read">Материалы</a>
-<a class="repo" href="https://github.com/glebvmx/rattler">GitHub ↗</a>
-<a class="locale" href="../" hreflang="en" lang="en">EN</a>
-</nav>
-</header>
-<main>
-<section class="hero wrap" aria-labelledby="name">
-<div class="intro">
-<p class="eyebrow"><i></i> Quod Erat Demonstrandum</p>
-<h1 id="name">Qedran<span aria-hidden="true">∎</span></h1>
-<p class="slogan">Язык системного программирования с формальной верификацией.</p>
-<div class="actions">
-<a class="button" href="https://github.com/glebvmx/rattler#quick-start">Начать <span>→</span></a>
-<a class="quiet" href="#example">Разобрать код ↓</a>
-</div>
-</div>
-<div class="drawing">
-<div class="ring"></div>
-<img src="../rattler.png" width="1254" height="1254" alt="Свернувшаяся змея с золотым квадратом на конце хвоста">
-</div>
-</section>
-<section id="example" class="dark">
-<div class="wrap split">
-<div>
-<p class="eyebrow"><i></i> Контракт</p>
-<h2>Какой байт больше?</h2>
-<p>Функция возвращает больший из двух байтов. Условие <code>ensures</code> требует, чтобы результат совпадал со <a href="https://github.com/glebvmx/rattler/blob/85628351e7898becb679b33a164eec7535bf0a24/rattle/tests/programs/separate/a/specs/Lib.antt#L8-L9">спецификацией</a> для любой пары входных значений.</p>
-<p>Передвиньте ползунки, чтобы проследить один вызов. <a href="https://github.com/glebvmx/rattler/blob/85628351e7898becb679b33a164eec7535bf0a24/rattle/tests/programs/separate/a/proofs/Lib.antt#L21-L22">Доказательство AnTT</a> охватывает обе ветви, включая равные значения.</p>
-</div>
-<div class="editor">
-<div class="file"><span><b>∎</b> lib.rt</span><a href="https://github.com/glebvmx/rattler/blob/85628351e7898becb679b33a164eec7535bf0a24/rattle/tests/programs/separate/a/src/lib.rt#L23-L29">Исходник ↗</a></div>
-<pre><code><span class="attr">#[inline]
-#[total]</span>
-<span class="kw">pub fn</span> <strong>max</strong>(x: u8, y: u8) -&gt; u8
-    <span class="kw">ensures</span> { result ≡ specs.larger x y }
-{
-    <span class="kw">if</span> x &lt; y { <span id="right">y</span> } <span class="kw">else</span> { <span id="left">x</span> }
-}</code></pre>
-<div id="trace" hidden>
-<div class="sliders">
-<label>x <input id="x" type="range" min="0" max="255" value="42"><span id="xv">42</span></label>
-<label>y <input id="y" type="range" min="0" max="255" value="128"><span id="yv">128</span></label>
-</div>
-<output for="x y" id="result"></output>
-</div>
-<noscript>max(42, 128) → 128</noscript>
-</div>
-</div>
-</section>
-<section id="read" class="wrap split">
-<div><p class="eyebrow"><i></i> Материалы</p>
-<h2>Как устроен язык</h2>
-<p>Qedran — независимый исследовательский язык на основе <a href="https://github.com/anthropics/rattle">Rattle от Anthropic</a>. Проект не связан с Anthropic и не имеет её официальной поддержки.</p>
-<p>В репозитории и ранних статьях пока используется название Rattler. Текущие команды компилятора — <code>rattler</code> и <code>rattle</code>.</p></div>
-<div class="links">
-<a href="https://glebvmx.github.io/rattler/ru/articles/what-is-rattler-lang/">Обзор языка <span>↗</span></a>
-<a href="https://glebvmx.github.io/rattler/ru/articles/rattler-antt/">Доказательства в AnTT <span>↗</span></a>
-<a href="https://github.com/glebvmx/rattler/blob/main/BUILD.md">Сборка из исходников <span>↗</span></a>
-<a href="https://github.com/glebvmx/rattler/blob/main/VERIFICATION.md">Результаты и границы проверки <span>↗</span></a>
-<a href="https://github.com/glebvmx/rattler/blob/develop/ROADMAP.md">План развития <span>↗</span></a>
-</div>
-</section>
-</main>
-<footer class="wrap">
-<span>Пример кода © 2026 Anthropic PBC</span>
-<a href="../LICENSE.txt">Apache-2.0</a>
-<a href="../NOTICE.txt">NOTICE</a>
-<a href="https://github.com/glebvmx/qedran.dev">Код сайта ↗</a>
-</footer>
+<body>
+<a href="../">Continue to Qedran</a>
 </body>
 </html>

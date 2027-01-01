@@ -2,10 +2,10 @@
 
 A systems programming language with formal verification.
 
-The [English](https://glebvmx.github.io/qedran.dev/) and
-[Russian](https://glebvmx.github.io/qedran.dev/ru/) pages are served from
-`docs/` on the main branch by GitHub Pages. There is no build step.
-Open `docs/index.html` locally to preview the site.
+The [Qedran website](https://glebvmx.github.io/qedran.dev/) is English-only.
+GitHub Pages serves `docs/` from the main branch without a build step.
+Open `docs/index.html` locally to preview the site. The former language-specific
+address redirects to the homepage and is excluded from the sitemap.
 
 Qedran is an independent research project derived from Anthropic’s Rattle.
 It has no official affiliation with Anthropic. The [language repository](https://github.com/glebvmx/rattler)
@@ -16,7 +16,7 @@ is preserved byte for byte. The [example](https://github.com/glebvmx/rattler/blo
 is © 2026 Anthropic PBC. The slider illustrates the conditional in JavaScript.
 The proof is linked separately. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
-Run `go test site_test.go` with Google Chrome on PATH to check both pages.
-The test opens the files in headless Chrome, checks the rendered example,
-local links, language metadata, sitemap entries and the original logo digest.
+Run `go test site_test.go` with Google Chrome on PATH to check the site.
+The tests check the rendered example in headless Chrome,
+local links, the legacy redirect, the sitemap and the original logo digest.
 The site and these checks require no deployment credentials.

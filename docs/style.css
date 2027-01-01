@@ -17,7 +17,6 @@ header a, .actions a, .file a, .links a { text-decoration: none; font-weight: 60
 .brand { font: bold 26px Georgia, serif; letter-spacing: -.05em }
 .brand span { color: var(--gold); margin-right: 4px }
 nav { gap: clamp(18px, 3vw, 42px); font-size: 15px }
-.locale { padding: 4px 10px; border: 1px solid #a4abbb; border-radius: 5px; font: 600 14px var(--mono) }
 nav a:hover, .quiet:hover, .file a:hover { text-decoration: underline }
 .hero, .split { display: grid; align-items: center; gap: 6% }
 .hero { grid-template-columns: 52% 42%; padding-block: clamp(42px,6.3vw,92px) }
