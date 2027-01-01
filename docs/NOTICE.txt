@@ -1,4 +1,4 @@
-IP Prefix (rattler-ip)
+IP Prefix
 Copyright 2026 glebvmx
 
 The website includes the decrement function from forward/src/lib.rt,
