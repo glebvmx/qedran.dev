@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qedran ∎ — A systems programming language with formal verification.</title>
+<meta name="description" content="A systems programming language with formal verification. Explore a contract, its AnTT proof and the source code.">
+<link rel="canonical" href="https://glebvmx.github.io/qedran.dev/">
+<link rel="alternate" hreflang="en" href="https://glebvmx.github.io/qedran.dev/">
+<link rel="alternate" hreflang="ru" href="https://glebvmx.github.io/qedran.dev/ru/">
+<link rel="alternate" hreflang="x-default" href="https://glebvmx.github.io/qedran.dev/">
+<meta property="og:title" content="Qedran ∎">
+<meta property="og:description" content="A systems programming language with formal verification.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://glebvmx.github.io/qedran.dev/">
+<meta property="og:image" content="https://glebvmx.github.io/qedran.dev/rattler.png">
+<link rel="icon" href="./rattler.png">
+<link rel="stylesheet" href="./style.css">
+<script src="./example.js" defer></script>
+</head>
+<body id="top">
+<header class="wrap">
+<a class="brand" href="#top"><span aria-hidden="true">∎</span> Qedran</a>
+<nav aria-label="Main">
+<a href="#example">Example</a>
+<a href="#read">Resources</a>
+<a class="repo" href="https://github.com/glebvmx/rattler">GitHub ↗</a>
+<a class="locale" href="ru/" hreflang="ru" lang="ru">RU</a>
+</nav>
+</header>
+<main>
+<section class="hero wrap" aria-labelledby="name">
+<div class="intro">
+<p class="eyebrow"><i></i> Quod Erat Demonstrandum</p>
+<h1 id="name">Qedran<span aria-hidden="true">∎</span></h1>
+<p class="slogan">A systems programming language with formal verification.</p>
+<div class="actions">
+<a class="button" href="https://github.com/glebvmx/rattler#quick-start">Get started <span>→</span></a>
+<a class="quiet" href="#example">Explore the code ↓</a>
+</div>
+</div>
+<div class="drawing">
+<div class="ring"></div>
+<img src="./rattler.png" width="1254" height="1254" alt="A coiled snake with a gold square at the tip of its tail">
+</div>
+</section>
+<section id="example" class="dark">
+<div class="wrap split">
+<div>
+<p class="eyebrow"><i></i> The contract</p>
+<h2>Which byte wins?</h2>
+<p>The function returns the larger of two bytes. The <code>ensures</code> clause states that the result must match <a href="https://github.com/glebvmx/rattler/blob/85628351e7898becb679b33a164eec7535bf0a24/rattle/tests/programs/separate/a/specs/Lib.antt#L8-L9">the specification</a> for every input pair.</p>
+<p>Move the sliders to trace one execution. The <a href="https://github.com/glebvmx/rattler/blob/85628351e7898becb679b33a164eec7535bf0a24/rattle/tests/programs/separate/a/proofs/Lib.antt#L21-L22">AnTT proof</a> covers both branches, including ties.</p>
+</div>
+<div class="editor">
+<div class="file"><span><b>∎</b> lib.rt</span><a href="https://github.com/glebvmx/rattler/blob/85628351e7898becb679b33a164eec7535bf0a24/rattle/tests/programs/separate/a/src/lib.rt#L23-L29">Source ↗</a></div>
+<pre><code><span class="attr">#[inline]
+#[total]</span>
+<span class="kw">pub fn</span> <strong>max</strong>(x: u8, y: u8) -&gt; u8
+    <span class="kw">ensures</span> { result ≡ specs.larger x y }
+{
+    <span class="kw">if</span> x &lt; y { <span id="right">y</span> } <span class="kw">else</span> { <span id="left">x</span> }
+}</code></pre>
+<div id="trace" hidden>
+<div class="sliders">
+<label>x <input id="x" type="range" min="0" max="255" value="42"><span id="xv">42</span></label>
+<label>y <input id="y" type="range" min="0" max="255" value="128"><span id="yv">128</span></label>
+</div>
+<output for="x y" id="result"></output>
+</div>
+<noscript>max(42, 128) → 128</noscript>
+</div>
+</div>
+</section>
+<section id="read" class="wrap split">
+<div><p class="eyebrow"><i></i> Resources</p>
+<h2>Under the hood</h2>
+<p>Qedran is an independent research language derived from <a href="https://github.com/anthropics/rattle">Anthropic’s Rattle</a>. It is not affiliated with or endorsed by Anthropic.</p>
+<p>The repository and earlier articles still use the name Rattler. The current compiler commands are <code>rattler</code> and <code>rattle</code>.</p></div>
+<div class="links">
+<a href="https://glebvmx.github.io/rattler/articles/what-is-rattler-lang/">Language overview <span>↗</span></a>
+<a href="https://glebvmx.github.io/rattler/articles/rattler-antt/">Proofs with AnTT <span>↗</span></a>
+<a href="https://github.com/glebvmx/rattler/blob/main/BUILD.md">Building from source <span>↗</span></a>
+<a href="https://github.com/glebvmx/rattler/blob/main/VERIFICATION.md">Verification results and limits <span>↗</span></a>
+<a href="https://github.com/glebvmx/rattler/blob/develop/ROADMAP.md">Roadmap <span>↗</span></a>
+</div>
+</section>
+</main>
+<footer class="wrap">
+<span>Code example © 2026 Anthropic PBC</span>
+<a href="./LICENSE.txt">Apache-2.0</a>
+<a href="./NOTICE.txt">NOTICE</a>
+<a href="https://github.com/glebvmx/qedran.dev">Site source ↗</a>
+</footer>
+</body>
+</html>
