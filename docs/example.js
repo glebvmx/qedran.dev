@@ -1,18 +1,22 @@
-// An illustration of the branch in lib.rt. No compilation or proof checking.
-const byId = id => document.getElementById(id);
-const x = byId('x');
-const y = byId('y');
+// Illustrate the IP Prefix counter contract without compiling or checking proofs.
+const hops = document.getElementById('hops');
 
 function trace() {
-  const a = x.valueAsNumber;
-  const b = y.valueAsNumber;
-  byId('xv').textContent = a;
-  byId('yv').textContent = b;
-  byId('right').classList.toggle('chosen', a < b);
-  byId('left').classList.toggle('chosen', a >= b);
-  byId('result').value = `max(${a}, ${b}) → ${a < b ? b : a}`;
+  const n = hops.valueAsNumber;
+  const expired = n <= 1;
+  document.getElementById('count').textContent = n;
+  document.getElementById('expired').classList.toggle('chosen', expired);
+  document.getElementById('forwarded').classList.toggle('chosen', !expired);
+  const value = expired ? 'None' : `Some(${n - 1})`;
+  document.getElementById('result').value = `decrement(${n}) → ${value}`;
 }
 
-byId('trace').addEventListener('input', trace);
+hops.addEventListener('input', trace);
+for (const button of document.querySelectorAll('[data-hops]')) {
+  button.addEventListener('click', () => {
+    hops.value = button.dataset.hops;
+    trace();
+  });
+}
 trace();
-byId('trace').hidden = false;
+document.getElementById('trace').hidden = false;
