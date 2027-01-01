@@ -2,7 +2,7 @@
 
 A systems programming language with formal verification.
 
-The [Qedran website](https://glebvmx.github.io/qedran.dev/) is English-only.
+The [Qedran website](https://qedran.dev/) is English-only.
 GitHub Pages serves `docs/` from the main branch without a build step.
 Open `docs/index.html` locally to preview the site. The former language-specific
 address redirects to the homepage and is excluded from the sitemap.
