@@ -1,6 +1,13 @@
-# Qedran ∎
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/vertical-dark.svg">
+    <img src="docs/brand/vertical-light.svg" width="224" alt="QEDRAN — Quod Erat Demonstrandum.">
+  </picture>
+</p>
 
-A systems programming language with formal verification.
+# Designed for AI. Verified by mathematics.
+
+AnTT checks specific properties under stated assumptions. Full compiler correctness remains open.
 
 The [Qedran website](https://qedran.dev/) is English-only.
 GitHub Pages serves `docs/` from the main branch without a build step.
@@ -11,7 +18,7 @@ Qedran is an independent research project derived from Anthropic’s Rattle.
 It has no official affiliation with Anthropic. The [language repository](https://github.com/glebvmx/rattler)
 and the linked historical articles still use the name Rattler.
 
-The [logo](https://github.com/glebvmx/rattler/blob/85628351e7898becb679b33a164eec7535bf0a24/docs/brand/rattler.png)
+The [historical snake logo](https://github.com/glebvmx/rattler/blob/85628351e7898becb679b33a164eec7535bf0a24/docs/brand/rattler.png)
 is preserved byte for byte. The [example](https://github.com/glebvmx/rattler/blob/85628351e7898becb679b33a164eec7535bf0a24/rattle/tests/programs/separate/a/src/lib.rt#L23-L29)
 is © 2026 Anthropic PBC. The slider illustrates the conditional in JavaScript.
 The proof is linked separately. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

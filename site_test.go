@@ -76,7 +76,7 @@ func TestHomepage(t *testing.T) {
 	if strings.Contains(page, "hreflang=") {
 		t.Error("unexpected language alternate")
 	}
-	links := regexp.MustCompile(`(?:href|src)="([^"]+)"`)
+	links := regexp.MustCompile(`(?:href|src|srcset)="([^"]+)"`)
 	for _, match := range links.FindAllStringSubmatch(page, -1) {
 		u, err := url.Parse(match[1])
 		if err != nil {
@@ -109,7 +109,8 @@ func TestHomepage(t *testing.T) {
 	}
 	for _, want := range []string{
 		`<html lang="en">`, `rel="canonical" href="` + base + `"`,
-		`property="og:url" content="` + base + `"`, `property="og:image" content="` + base + `rattler.png"`,
+		`property="og:url" content="` + base + `"`, `property="og:image" content="` + base + `brand/social-1200x630.png"`,
+		"Designed for AI. <span>Verified by mathematics.</span>", "Quod Erat Demonstrandum.", "Full compiler correctness remains open.",
 		`<div id="trace">`, "max(42, 128) → 128", `id="right" class="chosen"`,
 	} {
 		if !strings.Contains(string(out), want) {
