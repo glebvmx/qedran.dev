@@ -20,3 +20,19 @@ Run `go test site_test.go` with Google Chrome on PATH to check the site.
 The tests check the rendered example in headless Chrome,
 local links, the legacy redirect, the sitemap and the original logo digest.
 The site and these checks require no deployment credentials.
+
+## HTTPS renewal
+
+[GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https)
+manages certificate issuance and renewal. Keep the apex and `www` records
+in Cloudflare set to DNS only so that both names reach Pages directly.
+
+The [Pages TLS workflow](https://github.com/glebvmx/qedran.dev/actions/workflows/tls.yml)
+checks both live endpoints daily at 04:23 UTC and on manual dispatch.
+A failed handshake, an untrusted chain, a hostname mismatch or 14 days
+or less until expiry fails the run. The logs show each certificate's
+issuer and expiration time after a successful handshake.
+
+On failure, check both records and the domain status in **Settings → Pages**.
+After resolving the issue, rerun **Pages TLS** or run `go test -count=1 -v tls_test.go`.
+The check has read-only access and needs no Cloudflare credentials.
