@@ -7,7 +7,7 @@ milestones:
   - id: SITE-OPERATIONS
     title: Maintain the Qedran website
     position: 1
-    goal: Keep both languages available through reviewed, reproducible updates.
+    goal: Maintain the English-only website through reviewed, reproducible updates.
 tasks:
   - id: SITE-01
     title: Confirm the website board and review path
@@ -24,7 +24,7 @@ tasks:
       - Confirm that previewing the same revision again creates no tasks and preserves task history and assignments.
       - Verify a real review against the exact commit and reconcile its result with the task history.
   - id: SITE-02
-    title: Verify the bilingual GitHub Pages deployment
+    title: Verify the English-only GitHub Pages deployment
     description: >-
       Reconcile the existing launch with current live checks. Preserve the original
       snake logo and attribution. Keep deployment credentials out of public jobs.
@@ -33,8 +33,8 @@ tasks:
     depends_on: [SITE-01]
     repositories: ["github.com/glebvmx/qedran.dev#1520547137"]
     acceptance:
-      - Require a pull request and the Check both languages job on the current head before merging to main.
-      - Compare the deployed revision with main and verify both pages, language links, canonical URLs and sitemap.
+      - Require a pull request and the Check English site job on the current head before merging to main.
+      - Compare the deployed revision with main and verify the English page, canonical URL, sitemap and legacy redirect.
       - Verify the unchanged logo digest, Apache-2.0, NOTICE, upstream provenance and the limits of the interactive example.
   - id: SITE-03
     title: Maintain references through the language rename
@@ -47,5 +47,5 @@ tasks:
     repositories: ["github.com/glebvmx/qedran.dev#1520547137"]
     acceptance:
       - Check the new repository path against the original language repository ID before updating links.
-      - Verify English and Russian routes, metadata, redirects and pinned examples after publication.
+      - Verify English content, metadata, redirects and pinned examples after publication.
       - On failure restore the previous links through a reviewed revert and verify the resulting Pages deployment.

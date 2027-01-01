@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    name: Check both languages
+    name: Check English site
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -16,7 +16,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
-      - name: Check revision and render both pages
+      - name: Check revision and render the English site
         env:
           REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
