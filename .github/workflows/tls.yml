@@ -1,7 +1,7 @@
 name: Pages TLS
 on:
   schedule:
-    - cron: '23 4 * * *'
+    - cron: '23 4 * * 1'
   workflow_dispatch:
   pull_request:
     branches: [main]

@@ -2,26 +2,36 @@ package site
 
 import (
 	"crypto/tls"
+	"fmt"
 	"net"
 	"testing"
 	"time"
 )
 
-const renewalWindow = 14 * 24 * time.Hour
+const day = 24 * time.Hour
 
-func renewalOverdue(now, expiry time.Time) bool {
-	return !expiry.After(now.Add(renewalWindow))
+func expiryStatus(remaining time.Duration) string {
+	switch {
+	case remaining <= 14*day:
+		return "error"
+	case remaining <= 30*day:
+		return "warning"
+	default:
+		return "ok"
+	}
 }
 
-func TestRenewalWindow(t *testing.T) {
-	now := time.Unix(0, 0)
-	for _, remaining := range []time.Duration{-time.Hour, 0, 14 * 24 * time.Hour} {
-		if !renewalOverdue(now, now.Add(remaining)) {
-			t.Errorf("expected an alert with %v remaining", remaining)
+func TestExpiryStatus(t *testing.T) {
+	for remaining, want := range map[time.Duration]string{
+		-day:                 "error",
+		14 * day:             "error",
+		14*day + time.Second: "warning",
+		30 * day:             "warning",
+		30*day + time.Second: "ok",
+	} {
+		if got := expiryStatus(remaining); got != want {
+			t.Errorf("%v remaining: got %s, want %s", remaining, got, want)
 		}
-	}
-	if renewalOverdue(now, now.Add(14*24*time.Hour+time.Second)) {
-		t.Error("unexpected alert outside the renewal window")
 	}
 }
 
@@ -35,8 +45,12 @@ func TestPagesTLS(t *testing.T) {
 			}
 			defer conn.Close()
 			cert := conn.ConnectionState().PeerCertificates[0]
-			t.Logf("%s issued by %s, expires %s", host, cert.Issuer.CommonName, cert.NotAfter.UTC())
-			if renewalOverdue(time.Now(), cert.NotAfter) {
+			expiry := cert.NotAfter.UTC()
+			t.Logf("%s issued by %s, expires %s", host, cert.Issuer.CommonName, expiry)
+			switch expiryStatus(time.Until(expiry)) {
+			case "warning":
+				fmt.Printf("::warning::%s certificate expires %s. Check Pages renewal status.\n", host, expiry)
+			case "error":
 				t.Fatal("certificate expires within 14 days. Check DNS and certificate status in Settings > Pages")
 			}
 		})

@@ -28,10 +28,11 @@ manages certificate issuance and renewal. Keep the apex and `www` records
 in Cloudflare set to DNS only so that both names reach Pages directly.
 
 The [Pages TLS workflow](https://github.com/glebvmx/qedran.dev/actions/workflows/tls.yml)
-checks both live endpoints daily at 04:23 UTC and on manual dispatch.
-A failed handshake, an untrusted chain, a hostname mismatch or 14 days
-or less until expiry fails the run. The logs show each certificate's
-issuer and expiration time after a successful handshake.
+checks both live endpoints on Mondays at 04:23 UTC and on manual dispatch.
+It reports the issuer and expiry after each successful handshake. The first
+weekly check with 30 days or less remaining posts a warning in Actions.
+An invalid certificate, a failed connection or 14 days or less remaining
+fails the run. A warning alone does not mean renewal failed.
 
 On failure, check both records and the domain status in **Settings → Pages**.
 After resolving the issue, rerun **Pages TLS** or run `go test -count=1 -v tls_test.go`.
