@@ -60,7 +60,7 @@ output { margin-top: 12px }
 .skip { position: absolute; left: 5%; top: 0; transform: translateY(-150%); padding: 12px; background: var(--gold); color: var(--ink) }
 .skip:focus { transform: translateY(0) }
 .split > *, .hero > * { min-width: 0 }
-.route { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding-block: 18px; margin: 24px 0; border-block: 1px solid #607893; font: 14px/1.5 var(--mono); color: #c9daed }
+.route:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding-block: 18px; margin: 24px 0; border-block: 1px solid #607893; font: 14px/1.5 var(--mono); color: #c9daed }
 .route b { display: block; font-size: 1.2em; color: #fff }
 .route span { color: var(--gold); font-size: 1.4em }
 .network { padding-block: clamp(48px,7vw,95px); border-bottom: 1px solid var(--line) }

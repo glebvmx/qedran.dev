@@ -225,6 +225,9 @@ for (const width of widths) {
     const root = doc.documentElement;
     if (root.scrollWidth <= root.clientWidth &&
         doc.getElementById("trace").offsetHeight > 0 &&
+        doc.getElementById("route").offsetHeight > 0 &&
+        [...doc.querySelectorAll(".editor, .file, pre, .presets, #trace, #route")].every(el =>
+          el.scrollWidth <= el.clientWidth + 1) &&
         [...doc.querySelectorAll("nav a, footer a, .studies a")].every(a =>
           a.offsetWidth > 0 && a.getBoundingClientRect().right <= root.clientWidth + 1)) {
       frame.dataset.fits = width;
