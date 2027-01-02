@@ -98,7 +98,7 @@ func TestPublicRoutes(t *testing.T) {
 		}
 		routes[fields[0]] = fields[1]
 	}
-	const source = "https://github.com/glebvmx/rattler"
+	const source = "https://github.com/glebvmx/qedran"
 	for path, want := range map[string]string{
 		"/source":       source,
 		"/verification": source + "/blob/main/VERIFICATION.md",
@@ -124,7 +124,7 @@ func TestPublicRoutes(t *testing.T) {
 	}
 	for _, revision := range []string{study, "d02b2e56673c5f1bb1422342b45fdbc02d642bc8"} {
 		file := revision + "/docs/ECOSYSTEM.md"
-		if routes["/source/"+file] != source+"/blob/"+file+"#built-with-rattler" {
+		if routes["/source/"+file] != source+"/blob/"+file+"?plain=1#L21-L30" {
 			t.Errorf("missing ecosystem pin or fragment for %s", revision)
 		}
 	}
