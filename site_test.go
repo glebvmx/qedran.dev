@@ -101,7 +101,6 @@ func TestPublicRoutes(t *testing.T) {
 	const source = "https://github.com/glebvmx/rattler"
 	for path, want := range map[string]string{
 		"/source":       source,
-		"/guide":        source + "/blob/main/rattle/docs/GUIDE.md",
 		"/verification": source + "/blob/main/VERIFICATION.md",
 		"/build":        source + "/blob/main/BUILD.md",
 		"/roadmap":      source + "/blob/main/ROADMAP.md",
@@ -112,6 +111,10 @@ func TestPublicRoutes(t *testing.T) {
 			t.Errorf("wrong destination for %s", path)
 		}
 	}
+	if routes["/guide"] != "" {
+		t.Fatal("the Qedran guide must be served locally")
+	}
+	routes["/guide"] = base + "guide"
 	const study = "870cd5bbcc6445da06e9d449a4e2fb3d9618dbf6"
 	for _, filename := range []string{"UPSTREAM.md", "VERIFICATION.md"} {
 		file := study + "/" + filename
@@ -165,8 +168,8 @@ func TestPublicRoutes(t *testing.T) {
 
 func TestEnglishOnly(t *testing.T) {
 	sitemap := read(t, "docs/sitemap.xml")
-	if strings.Count(sitemap, "<loc>") != 4 || !strings.Contains(sitemap, "<loc>"+base+"</loc>") {
-		t.Error("expected the canonical homepage and three articles")
+	if strings.Count(sitemap, "<loc>") != 5 || !strings.Contains(sitemap, "<loc>"+base+"</loc>") {
+		t.Error("expected the canonical homepage, language guide and three articles")
 	}
 	redirect := read(t, "docs/ru/index.html")
 	for _, want := range []string{
@@ -178,9 +181,40 @@ func TestEnglishOnly(t *testing.T) {
 		}
 	}
 	cyrillic := regexp.MustCompile(`\p{Cyrillic}`)
-	for _, file := range []string{"docs/index.html", "docs/ru/index.html", "docs/example.js", "README.md", "docs/ctx/project.yaml"} {
+	for _, file := range []string{"docs/index.html", "docs/ru/index.html", "docs/example.js", "docs/guide.html", "docs/guide.js", "README.md", "docs/ctx/project.yaml"} {
 		if cyrillic.MatchString(read(t, file)) {
 			t.Errorf("%s contains Cyrillic text", file)
+		}
+	}
+}
+
+func TestLanguageGuide(t *testing.T) {
+	guide := read(t, "docs/guide.html")
+	home := read(t, "docs/index.html")
+	const canonical = base + "guide"
+	for _, want := range []string{
+		`<h1>Qedran language guide</h1>`, `rel="canonical" href="` + canonical + `"`,
+		`id="quick-start"`, `id="contracts"`, `id="tests"`, `id="toolchain"`,
+	} {
+		if !strings.Contains(guide, want) {
+			t.Errorf("missing guide content %s", want)
+		}
+	}
+	if regexp.MustCompile(`(?i)guide\.md|rattler|http-equiv="refresh"`).MatchString(guide) {
+		t.Error("guide must stay self-contained")
+	}
+	if !strings.Contains(home, `href="`+canonical+`">Language guide`) ||
+		!strings.Contains(home, `href="`+canonical+`#quick-start">Quick start`) ||
+		!strings.Contains(read(t, "docs/sitemap.xml"), "<loc>"+canonical+"</loc>") {
+		t.Error("missing guide entry point")
+	}
+	for _, link := range regexp.MustCompile(`href="(/?)#([^"]+)"`).FindAllStringSubmatch(guide, -1) {
+		target := guide
+		if link[1] == "/" {
+			target = home
+		}
+		if !strings.Contains(target, `id="`+link[2]+`"`) {
+			t.Errorf("missing section for %s", link[0])
 		}
 	}
 }
@@ -290,16 +324,16 @@ window.addEventListener("DOMContentLoaded", () => {
 }
 
 
-// Render the actual homepage in same-origin frames, including widths below
+// Render the homepage and guide in same-origin frames, including widths below
 // the minimum desktop window size imposed by some Chrome versions.
 func TestResponsiveLayout(t *testing.T) {
 	dir := t.TempDir()
-	for _, file := range []string{"style.css", "example.js"} {
+	for _, file := range []string{"style.css", "example.js", "guide.js"} {
 		if err := os.WriteFile(filepath.Join(dir, file), []byte(read(t, "docs/"+file)), 0600); err != nil {
 			t.Fatal(err)
 		}
 	}
-	check := `<!doctype html><html lang="en"><body><textarea hidden id="source">` + html.EscapeString(read(t, "docs/index.html")) + `</textarea><script>
+	check := `<!doctype html><html lang="en"><body><textarea hidden id="source">` + html.EscapeString(read(t, "docs/index.html")) + `</textarea><textarea hidden id="guide-source">` + html.EscapeString(read(t, "docs/guide.html")) + `</textarea><script>
 const source = document.getElementById("source").textContent;
 const initial = document.createElement("iframe");
 initial.srcdoc = source.replace('<script src="./example.js" defer>', '<script type="text/plain">');
@@ -333,6 +367,40 @@ for (const width of widths) {
     }
   };
   document.body.appendChild(frame);
+
+  const guide = document.createElement("iframe");
+  guide.width = width;
+  guide.height = 900;
+  guide.srcdoc = document.getElementById("guide-source").textContent;
+  guide.onload = () => {
+    const doc = guide.contentDocument;
+    const root = doc.documentElement;
+    const slider = doc.getElementById("used");
+    const matches = n => {
+      const expected = n > 8 ? "None" : "Some(" + (8 - n) + ")";
+      return slider.valueAsNumber === n &&
+        doc.getElementById("result").value === "free_slots(8, " + n + ") → " + expected &&
+        doc.querySelectorAll(".occupied").length === Math.min(n, 8) &&
+        doc.querySelectorAll(".chosen").length === 1 &&
+        doc.getElementById(n > 8 ? "invalid" : "valid").classList.contains("chosen") &&
+        root.scrollWidth <= root.clientWidth &&
+        [...doc.querySelectorAll("pre, #queue")].every(el => el.scrollWidth <= el.clientWidth + 1);
+    };
+    if (doc.getElementById("queue").offsetHeight === 0 || !matches(6)) return;
+    for (let n = 0; n <= 10; n++) {
+      slider.value = n;
+      slider.dispatchEvent(new Event("input", {bubbles:true}));
+      if (!matches(n)) return;
+    }
+    const buttons = doc.querySelectorAll("[data-used]");
+    if (buttons.length !== 4) return;
+    for (const button of buttons) {
+      button.click();
+      if (!matches(Number(button.dataset.used)) || button.getAttribute("aria-pressed") !== "true") return;
+    }
+    guide.dataset.checked = width;
+  };
+  document.body.appendChild(guide);
 }
 </script></body></html>`
 	path := filepath.Join(dir, "layout.html")
@@ -352,6 +420,9 @@ for (const width of widths) {
 			t.Errorf("check static example before script initialization in %s mode", theme)
 		}
 		for _, width := range []int{320, 390, 430, 768, 1440} {
+			if !strings.Contains(string(out), fmt.Sprintf(`data-checked="%d"`, width)) {
+				t.Errorf("check guide layout and queue controls in %s mode at %dpx", theme, width)
+			}
 			if !strings.Contains(string(out), fmt.Sprintf(`data-fits="%d"`, width)) {
 				t.Errorf("check layout in %s mode at %dpx", theme, width)
 			}

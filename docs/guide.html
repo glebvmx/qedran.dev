@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qedran language guide — From a queue to a contract</title>
+<meta name="description" content="Learn Qedran with an eight-slot queue. Explore functions, options, pattern matching, borrowing, tests and AnTT contracts.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://qedran.dev/guide">
+<meta property="og:title" content="Qedran language guide">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://qedran.dev/guide">
+<meta property="og:image" content="https://qedran.dev/brand/social-1200x630.png">
+<link rel="icon" href="./brand/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+<script src="./guide.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap">
+<a class="brand" href="/"><img src="./brand/icon-32.png" width="32" height="32" alt=""> Qedran</a>
+<nav aria-label="Main">
+<a href="/#example">IP example</a>
+<a href="/#read">Docs</a>
+<a href="/source">Source ↗</a>
+</nav>
+</header>
+<main class="wrap guide" id="main">
+<aside>
+<nav aria-label="On this page">
+<p class="eyebrow"><i></i> In this guide</p>
+<a href="#quick-start">01 &nbsp; First function</a>
+<a href="#match">02 &nbsp; Pattern matching</a>
+<a href="#ownership">03 &nbsp; Ownership</a>
+<a href="#contracts">04 &nbsp; Contracts</a>
+<a href="#tests">05 &nbsp; Testing</a>
+<a href="#toolchain">06 &nbsp; Toolchain</a>
+</nav>
+</aside>
+<article class="reading">
+<h1>Qedran language guide</h1>
+<p class="slogan">A queue has eight slots. The counter says nine are in use. What should a program return?</p>
+<section id="quick-start">
+<h2>01 &nbsp; Write a function</h2>
+<p>Start with two unsigned bytes. Each <code>u8</code> can hold a value from 0 to 255. The type alone allows the counter to exceed the capacity, so the function checks the two values before subtracting.</p>
+<div class="editor dark">
+<div class="file"><span><b>∎</b> src/lib.rt</span><span>Qedran</span></div>
+<pre><code><span class="kw">pub fn</span> free_slots(capacity: u8, used: u8)
+    -&gt; Option&lt;u8&gt;
+{
+    <span class="kw">if</span> used &gt; capacity {
+        <span id="invalid">None</span>
+    } <span class="kw">else</span> {
+        <span id="valid">Some(capacity - used)</span>
+    }
+}</code></pre>
+<div id="queue" hidden>
+<div class="slots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<label for="used">Used <input id="used" type="range" min="0" max="10" step="1" value="6"><span id="count">6</span></label>
+<div class="presets">
+<button type="button" data-used="0">Empty</button>
+<button type="button" data-used="6">Six used</button>
+<button type="button" data-used="8">Full</button>
+<button type="button" data-used="9">Invalid</button>
+</div>
+<output for="used" id="result" aria-live="polite"></output>
+<small>JavaScript model · No compiler or proof checker runs here.</small>
+</div>
+</div>
+<p><code>pub</code> makes the function public. The arrow gives its return type. The final expression of each branch supplies the result, so there is no trailing semicolon.</p>
+<p>With six slots in use, the function returns <code>Some(2)</code>. At eight it returns <code>Some(0)</code>, a valid count. At nine it returns <code>None</code>. Subtracting first would put the result outside the range of a byte.</p>
+</section>
+<section id="match">
+<h2>02 &nbsp; Handle each outcome</h2>
+<p><code>Option&lt;u8&gt;</code> gives a caller two cases to handle. The queue operator needs three decisions. A <code>match</code> can split <code>Some</code> into zero and everything else.</p>
+<pre class="dark"><code><span class="kw">enum</span> Decision { Accept, Wait, CheckCounter }
+
+<span class="kw">fn</span> decide(free: Option&lt;u8&gt;) -&gt; Decision {
+    <span class="kw">match</span> free {
+        None =&gt; Decision::CheckCounter,
+        Some(0) =&gt; Decision::Wait,
+        Some(_) =&gt; Decision::Accept,
+    }
+}</code></pre>
+<p>Arms are tried in order. The underscore ignores the count. Move <code>Some(_)</code> above <code>Some(0)</code> and a full queue would reach the accept arm.</p>
+</section>
+<section id="ownership">
+<h2>03 &nbsp; Borrow the queue</h2>
+<p>Group the counters in a <code>struct</code>. A monitor can read them through a shared reference without taking ownership of the queue.</p>
+<pre class="dark"><code><span class="kw">struct</span> Queue {
+    capacity: u8,
+    used: u8,
+}
+
+<span class="kw">fn</span> inspect(q: &amp;Queue) -&gt; Decision {
+    decide(free_slots(q.capacity, q.used))
+}</code></pre>
+<p>The caller passes <code>&amp;queue</code> and keeps the queue. The two byte fields are copied into <code>free_slots</code>. Multiple readers can share a borrow. Updating the counter through <code>&amp;mut Queue</code> requires exclusive access for that borrow.</p>
+<p>An inspection is a snapshot. To reserve the last slot, check and update the counter while holding the same exclusive access.</p>
+</section>
+<section id="contracts">
+<h2>04 &nbsp; State the contract</h2>
+<p>A caller reading a device counter may see a bad value. That is why <code>free_slots</code> handles every pair of bytes. A helper used only after validation can instead require <code>used ≤ capacity</code> and return a byte directly.</p>
+<pre class="dark"><code><span class="kw">fn</span> remaining(capacity: u8, used: u8) -&gt; u8
+    <span class="kw">requires</span> { used ≤ capacity }
+    <span class="kw">ensures</span> { result + used ≡ capacity }
+{
+    capacity - used
+}</code></pre>
+<p>The clauses are written in AnTT. A verified caller must establish <code>used ≤ capacity</code>. The postcondition says that adding the occupied and remaining slots recovers the capacity. For a capacity of eight and six occupied slots, the only possible answer is two.</p>
+<p>Try changing <code>&gt;</code> to <code>&gt;=</code> in the first function. The helper would still meet its own contract, yet the public function would reject a full queue. The contract on the helper leaves the branch decision to its caller.</p>
+<p>These snippets illustrate the design. For a published proof, follow the <a href="/articles/antt">two AnTT lemmas for IP forwarding</a> from the specification to the implementation.</p>
+</section>
+<section id="tests">
+<h2>05 &nbsp; Test the boundary</h2>
+<p>Put the following test beside <code>free_slots</code>. The last two assertions distinguish a legitimate zero from an invalid reading.</p>
+<pre class="dark"><code>#[test]
+<span class="kw">fn</span> queue_boundary() {
+    assert_eq!(free_slots(8, 0), Some(8));
+    assert_eq!(free_slots(8, 7), Some(1));
+    assert_eq!(free_slots(8, 8), Some(0));
+    assert_eq!(free_slots(8, 9), None);
+}</code></pre>
+<p>Next, try a capacity of zero. An empty queue is also full in this case. The expected result for <code>free_slots(0, 0)</code> is <code>Some(0)</code>.</p>
+</section>
+<section id="toolchain">
+<h2>06 &nbsp; Work with the toolchain</h2>
+<p>The <a href="/source">source repository</a> ships without a compiler binary. Follow the <a href="/build">build instructions</a> for your revision on x86-64 Linux with AVX2. Once the compiler is built, check the command line from the repository root.</p>
+<pre class="dark"><code>./bin/qedran --help</code></pre>
+<p>In the compiler workspace containing <code>MODULE.bazel</code> and <code>tests/programs/cat</code>, try two existing targets. The first copies its input to standard output. The second runs the stack test suite.</p>
+<pre class="dark"><code>echo queue | bazel run //tests/programs/cat
+bazel test //tests/runner/stack:stack_test</code></pre>
+<p>For your own library, start with a <code>BUILD.bazel</code> target and <code>src/lib.rt</code>. Keep specification definitions in <code>specs/</code> and supporting AnTT proofs in <code>proofs/</code>. Check the target’s proof settings and any reported axioms before relying on a successful build.</p>
+<p>The queue examples are teaching snippets. They have no published proof. See the <a href="/verification">verification record</a> for the scope and assumptions of checked results.</p>
+</section>
+</article>
+</main>
+<footer class="wrap"><div><a href="#top">Back to top ↑</a><a href="/articles/overview">From code to a contract →</a></div></footer>
+</body>
+</html>
