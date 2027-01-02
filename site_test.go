@@ -24,7 +24,7 @@ func read(t *testing.T, path string) string {
 
 func TestAssets(t *testing.T) {
 	const want = "3ea91596dede5fab179b28688aee2b3ff54265df7d285e3215d415237e0b9baa"
-	if fmt.Sprintf("%x", sha256.Sum256([]byte(read(t, "docs/rattler.png")))) != want {
+	if fmt.Sprintf("%x", sha256.Sum256([]byte(read(t, "docs/original-logo.png")))) != want {
 		t.Error("original logo changed")
 	}
 	for _, name := range []string{"LICENSE", "NOTICE"} {
@@ -53,6 +53,9 @@ func TestProjectLinks(t *testing.T) {
 	page := read(t, "docs/index.html")
 	for _, path := range []string{"docs/index.html", "README.md"} {
 		doc := read(t, path)
+		if strings.Contains(strings.ToLower(doc), "rattler") {
+			t.Errorf("retired name in %s", path)
+		}
 		if regexp.MustCompile(`github\.com/glebvmx/(rattle|rattler-(arp|switch|stp|lean|ip)|rattle-acl-engine)([^a-zA-Z0-9_.-]|$)`).MatchString(doc) {
 			t.Errorf("retired project URL in %s", path)
 		}
@@ -71,13 +74,33 @@ func TestProjectLinks(t *testing.T) {
 		t.Error("the code example must link to the pinned decrement function")
 	}
 	for _, link := range []string{
-		`href="` + github + `rattler">Language source`,
+		`href="` + base + `source">Language source`,
 		`href="` + github + `qedran.dev">Website source`,
 		`href="` + source + `">IP Prefix example</a>`,
 		`href="./NOTICE.txt">Attribution</a>`,
 	} {
 		if !strings.Contains(footer, link) {
 			t.Errorf("missing footer destination %s", link)
+		}
+	}
+}
+
+func TestPublicRoutes(t *testing.T) {
+	routes := make(map[string]bool)
+	for _, line := range strings.Split(strings.TrimSpace(read(t, "docs/_redirects")), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) != 3 || (fields[2] != "302" && fields[2] != "301") || routes[fields[0]] {
+			t.Fatalf("invalid or duplicate redirect %q", line)
+		}
+		dst, err := url.Parse(fields[1])
+		if err != nil || dst.Scheme != "https" || (dst.Host != "qedran.dev" && dst.Host != "github.com" && dst.Host != "glebvmx.github.io") {
+			t.Fatalf("invalid destination %q", fields[1])
+		}
+		routes[fields[0]] = true
+	}
+	for _, match := range regexp.MustCompile(`href="https://qedran\.dev(/[^"#]+)`).FindAllStringSubmatch(read(t, "docs/index.html"), -1) {
+		if !routes[match[1]] {
+			t.Errorf("missing route %s", match[1])
 		}
 	}
 }
