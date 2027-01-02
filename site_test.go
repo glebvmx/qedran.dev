@@ -159,6 +159,11 @@ func TestPublicRoutes(t *testing.T) {
 		}
 		routes[path] = canonical
 	}
+	for _, link := range regexp.MustCompile(`href="(/[^"#]+)"`).FindAllStringSubmatch(read(t, "docs/guide.html"), -1) {
+		if routes[link[1]] == "" {
+			t.Errorf("unknown guide destination %s", link[1])
+		}
+	}
 	for _, match := range regexp.MustCompile(`href="https://qedran\.dev(/[^"#]+)`).FindAllStringSubmatch(read(t, "docs/index.html"), -1) {
 		if routes[match[1]] == "" {
 			t.Errorf("missing route %s", match[1])
@@ -376,9 +381,13 @@ for (const width of widths) {
     const doc = guide.contentDocument;
     const root = doc.documentElement;
     const slider = doc.getElementById("used");
+    const buttons = [...doc.querySelectorAll("[data-used]")];
+    if (buttons.length !== 4) return;
     const matches = n => {
       const expected = n > 8 ? "None" : "Some(" + (8 - n) + ")";
       return slider.valueAsNumber === n &&
+        doc.getElementById("count").textContent === String(n) &&
+        buttons.every(button => button.getAttribute("aria-pressed") === String(Number(button.dataset.used) === n)) &&
         doc.getElementById("result").value === "free_slots(8, " + n + ") → " + expected &&
         doc.querySelectorAll(".occupied").length === Math.min(n, 8) &&
         doc.querySelectorAll(".chosen").length === 1 &&
@@ -392,11 +401,9 @@ for (const width of widths) {
       slider.dispatchEvent(new Event("input", {bubbles:true}));
       if (!matches(n)) return;
     }
-    const buttons = doc.querySelectorAll("[data-used]");
-    if (buttons.length !== 4) return;
     for (const button of buttons) {
       button.click();
-      if (!matches(Number(button.dataset.used)) || button.getAttribute("aria-pressed") !== "true") return;
+      if (!matches(Number(button.dataset.used))) return;
     }
     guide.dataset.checked = width;
   };
