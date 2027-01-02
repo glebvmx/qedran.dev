@@ -86,20 +86,56 @@ func TestProjectLinks(t *testing.T) {
 }
 
 func TestPublicRoutes(t *testing.T) {
-	routes := make(map[string]bool)
+	routes := make(map[string]string)
 	for _, line := range strings.Split(strings.TrimSpace(read(t, "docs/_redirects")), "\n") {
 		fields := strings.Fields(line)
-		if len(fields) != 3 || (fields[2] != "302" && fields[2] != "301") || routes[fields[0]] {
+		if len(fields) != 3 || (fields[2] != "302" && fields[2] != "301") || routes[fields[0]] != "" {
 			t.Fatalf("invalid or duplicate redirect %q", line)
 		}
 		dst, err := url.Parse(fields[1])
 		if err != nil || dst.Scheme != "https" || (dst.Host != "qedran.dev" && dst.Host != "github.com" && dst.Host != "glebvmx.github.io") {
 			t.Fatalf("invalid destination %q", fields[1])
 		}
-		routes[fields[0]] = true
+		routes[fields[0]] = fields[1]
+	}
+	const source = "https://github.com/glebvmx/rattler"
+	for path, want := range map[string]string{
+		"/source":       source,
+		"/guide":        source + "/blob/main/rattle/docs/GUIDE.md",
+		"/verification": source + "/blob/main/VERIFICATION.md",
+		"/upstream":     source + "/blob/main/UPSTREAM.md",
+		"/studies":      "https://glebvmx.github.io/projects/qedran/",
+	} {
+		if routes[path] != want {
+			t.Errorf("wrong destination for %s", path)
+		}
+	}
+	for _, revision := range []string{"870cd5bbcc6445da06e9d449a4e2fb3d9618dbf6", "d02b2e56673c5f1bb1422342b45fdbc02d642bc8"} {
+		file := revision + "/docs/ECOSYSTEM.md"
+		if routes["/source/"+file] != source+"/blob/"+file+"#built-with-rattler" {
+			t.Errorf("missing ecosystem pin or fragment for %s", revision)
+		}
+	}
+	page := read(t, "docs/index.html")
+	if !strings.Contains(page, `href="https://github.com/anthropics/rattle">Anthropic’s Rattle</a>`) {
+		t.Error("missing upstream attribution")
+	}
+	for _, name := range []string{"overview", "language-design", "antt"} {
+		path := "/articles/" + name
+		canonical := base + "articles/" + name
+		article := read(t, "docs"+path+".html")
+		if routes[path] != "" || strings.Contains(strings.ToLower(article), "rattler") {
+			t.Errorf("article redirected or contains the retired name: %s", name)
+		}
+		if !strings.Contains(article, `rel="canonical" href="`+canonical+`"`) ||
+			!strings.Contains(page, `href="`+canonical+`"`) ||
+			!strings.Contains(read(t, "docs/sitemap.xml"), "<loc>"+canonical+"</loc>") {
+			t.Errorf("inconsistent article URL %s", canonical)
+		}
+		routes[path] = canonical
 	}
 	for _, match := range regexp.MustCompile(`href="https://qedran\.dev(/[^"#]+)`).FindAllStringSubmatch(read(t, "docs/index.html"), -1) {
-		if !routes[match[1]] {
+		if routes[match[1]] == "" {
 			t.Errorf("missing route %s", match[1])
 		}
 	}
@@ -107,8 +143,8 @@ func TestPublicRoutes(t *testing.T) {
 
 func TestEnglishOnly(t *testing.T) {
 	sitemap := read(t, "docs/sitemap.xml")
-	if strings.Count(sitemap, "<loc>") != 1 || !strings.Contains(sitemap, "<loc>"+base+"</loc>") {
-		t.Error("only the canonical homepage should be indexed")
+	if strings.Count(sitemap, "<loc>") != 4 || !strings.Contains(sitemap, "<loc>"+base+"</loc>") {
+		t.Error("expected the canonical homepage and three articles")
 	}
 	redirect := read(t, "docs/ru/index.html")
 	for _, want := range []string{

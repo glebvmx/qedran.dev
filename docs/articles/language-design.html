@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A forwarding rule in Rust and Qedran · Qedran</title>
+<meta name="description" content="Compare two ways of expressing packet expiry and see which part of the rule a return type can capture.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://qedran.dev/articles/language-design">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="wrap">
+<a class="brand" href="/"><img src="/brand/icon-32.png" width="32" height="32" alt=""> Qedran</a>
+<nav aria-label="Main"><a href="/#example">Example</a><a href="/#read">Docs</a></nav>
+</header>
+<main class="wrap reading">
+<article>
+<p class="eyebrow"><i></i> Forwarding · 02 / 03</p>
+<h1>A forwarding rule in Rust and Qedran</h1>
+<p>A forwarding function has two possible outcomes. It can return a smaller counter or signal expiry. Both Rust and Qedran can express that choice with <code>Option&lt;u8&gt;</code>.</p>
+<h2>A Rust implementation</h2>
+<pre class="dark"><code>fn decrement(hops: u8) -&gt; Option&lt;u8&gt; {
+    match hops {
+        0 | 1 =&gt; None,
+        n =&gt; Some(n - 1),
+    }
+}</code></pre>
+<p>The first arm catches both expiry cases before subtraction. Every other input is at least two, so the smallest outgoing value is one.</p>
+<h2>What could the type miss?</h2>
+<p>Imagine replacing the second arm with <code>n =&gt; Some(n)</code>. The type still fits, but a packet arriving with two hops would leave with two. A test for that input would catch the mistake.</p>
+<p>The <a href="https://github.com/glebvmx/ip-prefix/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/forward/src/lib.rt#L8-L12">Qedran implementation</a> adds an explicit postcondition. Its result must equal <code>specs.next hops</code> for every allowed input. The change above would contradict that condition at two and every larger input.</p>
+<p>This comparison covers the two snippets. The same forwarding rule can also be checked by testing all 256 byte values.</p>
+</article>
+</main>
+<footer class="wrap"><div><a href="/articles/antt">Reading a forwarding proof in AnTT →</a><a href="/">Home</a></div></footer>
+</body>
+</html>
