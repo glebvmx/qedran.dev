@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reading a forwarding proof in AnTT · Qedran</title>
+<meta name="description" content="Trace expiry and decrement from the IP Prefix specification to two AnTT lemmas at the same Git revision.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://qedran.dev/articles/antt">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="wrap">
+<a class="brand" href="/"><img src="/brand/icon-32.png" width="32" height="32" alt=""> Qedran</a>
+<nav aria-label="Main"><a href="/#example">Example</a><a href="/#read">Docs</a></nav>
+</header>
+<main class="wrap reading">
+<article>
+<p class="eyebrow"><i></i> Forwarding · 03 / 03</p>
+<h1>Reading a forwarding proof in AnTT</h1>
+<p>Start with the <a href="https://github.com/glebvmx/ip-prefix/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/forward/specs/Lib.antt#L9-L10">definition of the next counter</a>. For an input byte, the result depends on whether the packet has more than one hop left. Two lemmas cover the cases.</p>
+<h2>Zero or one hop</h2>
+<p>The <a href="https://github.com/glebvmx/ip-prefix/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/forward/specs/Lib.antt#L44-L45">expiry lemma</a> gives <code>None</code>. These are the two boundary cases worth reading together. Zero would underflow on subtraction. One would produce zero and still require a drop.</p>
+<h2>Two through 255 hops</h2>
+<p>The <a href="https://github.com/glebvmx/ip-prefix/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/forward/specs/Lib.antt#L47-L48">forwarding lemma</a> gives the incoming count minus one, wrapped in <code>Some</code>. For example, 2 becomes <code>Some(1)</code> and 255 becomes <code>Some(254)</code>.</p>
+<h2>Where the proof ends</h2>
+<p>The <a href="https://github.com/glebvmx/ip-prefix/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/forward/src/lib.rt#L8-L12">function contract</a> connects the implementation to that specification. AnTT checks the stated properties under their assumptions. Route selection, packet delivery and the correctness of the compiler itself are separate questions.</p>
+<p><a href="/verification">Read the verification limits</a> before applying a result to another build.</p>
+</article>
+</main>
+<footer class="wrap"><div><a href="/articles/overview">How Qedran connects code to a contract →</a><a href="/">Home</a></div></footer>
+</body>
+</html>
