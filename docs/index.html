@@ -172,7 +172,7 @@
   <li>
     <h3><a href="https://github.com/glebvmx/arp">ARP ↗</a></h3>
     <p>Can a 28-byte ARP message survive encoding and decoding unchanged? The general variable-width round trip has test coverage only.</p>
-    <a href="https://github.com/glebvmx/arp/blob/4a516abf34fe4b6f30ab2488296ebcd3af2a7ad6/proofs/Codec.antt">Codec proof ↗</a>
+    <a href="https://github.com/glebvmx/arp/blob/f00cf0a32f7324e5e030bff1f61a915fbd56cf78/proofs/Codec.antt">Codec proof ↗</a>
   </li>
   <li>
     <h3><a href="https://github.com/glebvmx/ip-prefix">IP Prefix ↗</a></h3>
@@ -181,13 +181,14 @@
   </li>
 </ol>
 <p class="more"><a href="https://qedran.dev/studies#verification">All seven studies and their limits ↗</a></p>
-<p><a href="https://github.com/glebvmx/qedran-nos">Qedran NOS</a> is an experimental router. Integration with these libraries is planned.</p>
+<p><a href="https://github.com/glebvmx/qedran-nos">Qedran NOS</a> runs in an isolated QEMU guest. Its <a href="https://github.com/glebvmx/qedran-nos/blob/595056dac116afce12a01086a051eee498b93810/replay/engine/src/main.rt">packet worker</a> parses Ethernet frames, handles ARP messages and looks up IP prefixes. The <a href="https://github.com/glebvmx/qedran-nos/blob/595056dac116afce12a01086a051eee498b93810/lab/RESULTS.md">IPv4 lab results</a> describe how the parts work together. The proofs cover individual library operations.</p>
 </section>
 <section id="read" class="wrap split" aria-labelledby="docs-title">
 <div>
 <p class="eyebrow"><i></i> Documentation</p>
 <h2 id="docs-title">Start with a contract</h2>
 <p>Try a queue example in the language guide, then check the build instructions for your revision.</p>
+<p>Can the compiler generate the same intermediate representation faster? The <a href="https://github.com/glebvmx/qedran/blob/main/ROADMAP.md#parallel-mir-generation">parallel MIR proposal</a> calls for measuring time and peak memory, then comparing the output byte for byte with the single-threaded run.</p>
 <p>Qedran is an independent project derived from <a href="https://github.com/anthropics/rattle">Anthropic’s Rattle</a>. It has no official affiliation with Anthropic.</p>
 </div>
 <div class="links">

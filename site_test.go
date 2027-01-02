@@ -56,13 +56,23 @@ func TestProjectLinks(t *testing.T) {
 		if strings.Contains(strings.ToLower(doc), "rattler") {
 			t.Errorf("retired name in %s", path)
 		}
-		if regexp.MustCompile(`github\.com/glebvmx/(rattle|rattler-(arp|switch|stp|lean|ip)|rattle-acl-engine)([^a-zA-Z0-9_.-]|$)`).MatchString(doc) {
+		if regexp.MustCompile(`github\.com/glebvmx/(rattle|rattle-registry|rattler-(arp|switch|stp|lean|ip)|rattle-acl-engine)([^a-zA-Z0-9_.-]|$)`).MatchString(doc) {
 			t.Errorf("retired project URL in %s", path)
 		}
 		for _, file := range []string{"forward/src/lib.rt#L8-L12", "forward/specs/Lib.antt#L44-"} {
 			if !strings.Contains(doc, ip+file) {
 				t.Errorf("missing IP Prefix pin for %s in %s", file, path)
 			}
+		}
+	}
+	const nos = github + "qedran-nos/blob/595056dac116afce12a01086a051eee498b93810/"
+	for _, link := range []string{
+		nos + "replay/engine/src/main.rt",
+		nos + "lab/RESULTS.md",
+		github + "qedran/blob/main/ROADMAP.md#parallel-mir-generation",
+	} {
+		if !strings.Contains(page, `href="`+link+`"`) {
+			t.Errorf("missing research link %s", link)
 		}
 	}
 	const source = ip + "forward/src/lib.rt#L8-L12"
