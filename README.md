@@ -15,12 +15,11 @@ Open `docs/index.html` locally to preview the site. The former language-specific
 address redirects to the homepage and is excluded from the sitemap.
 
 Qedran is an independent research project derived from Anthropic’s Rattle.
-It has no official affiliation with Anthropic. The [language repository](https://github.com/glebvmx/rattler) retains its original URL.
-The site links to the [language guide](https://github.com/glebvmx/rattler/blob/main/rattle/docs/GUIDE.md),
-networking libraries, pinned proofs and earlier articles published under the Rattler name.
+It has no official affiliation with Anthropic. The [language repository](https://qedran.dev/source) contains the compiler and proof assistant.
+The site links to the [language guide](https://qedran.dev/guide),
+networking libraries, pinned proofs and articles about language design.
 
-The [historical snake logo](https://github.com/glebvmx/rattler/blob/85628351e7898becb679b33a164eec7535bf0a24/docs/brand/rattler.png)
-is preserved byte for byte.
+The [original logo](docs/original-logo.png) is preserved byte for byte.
 
 The [IP Prefix example](https://github.com/glebvmx/ip-prefix/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/forward/src/lib.rt#L8-L12) is © 2026 glebvmx,
 licensed under Apache-2.0 and reformatted for the web. The JavaScript
