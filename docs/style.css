@@ -108,7 +108,6 @@ footer a { padding-block: 5px }
   .file { font-size: 12px; padding: 12px 10px }
   .presets { gap: 4px }
   .presets button { padding-inline: 2px }
-  .route { font-size: 12px }
 }
 
 @media (prefers-color-scheme: dark) {

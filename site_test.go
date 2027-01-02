@@ -214,12 +214,25 @@ func TestResponsiveLayout(t *testing.T) {
 		}
 	}
 	check := `<!doctype html><html lang="en"><body><textarea hidden id="source">` + html.EscapeString(read(t, "docs/index.html")) + `</textarea><script>
+const source = document.getElementById("source").textContent;
+const initial = document.createElement("iframe");
+initial.srcdoc = source.replace('<script src="./example.js" defer>', '<script type="text/plain">');
+initial.onload = () => {
+  const doc = initial.contentDocument;
+  if (doc.getElementById("route").offsetHeight === 0 &&
+      doc.getElementById("trace").offsetHeight === 0 &&
+      doc.querySelector("pre").offsetHeight > 0) {
+    initial.dataset.fallback = "visible";
+  }
+};
+document.body.appendChild(initial);
+
 const widths = [320, 390, 430, 768, 1440];
 for (const width of widths) {
   const frame = document.createElement("iframe");
   frame.width = width;
   frame.height = 900;
-  frame.srcdoc = document.getElementById("source").textContent;
+  frame.srcdoc = source;
   frame.onload = () => {
     const doc = frame.contentDocument;
     const root = doc.documentElement;
@@ -248,6 +261,9 @@ for (const width of widths) {
 		out, err := exec.Command("google-chrome", append(args, "--dump-dom", "file://"+path)...).Output()
 		if err != nil {
 			t.Fatal(err)
+		}
+		if !strings.Contains(string(out), `data-fallback="visible"`) {
+			t.Errorf("check static example before script initialization in %s mode", theme)
 		}
 		for _, width := range []int{320, 390, 430, 768, 1440} {
 			if !strings.Contains(string(out), fmt.Sprintf(`data-fits="%d"`, width)) {
