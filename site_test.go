@@ -3,6 +3,7 @@ package site
 import (
 	"crypto/sha256"
 	"fmt"
+	"html"
 	"net/url"
 	"os"
 	"os/exec"
@@ -34,6 +35,7 @@ func TestAssets(t *testing.T) {
 }
 
 const base = "https://qedran.dev/"
+
 func TestPagesDomain(t *testing.T) {
 	if "https://"+strings.TrimSpace(read(t, "docs/CNAME"))+"/" != base {
 		t.Fatal("Pages domain must match the canonical origin")
@@ -41,6 +43,36 @@ func TestPagesDomain(t *testing.T) {
 	for _, path := range []string{"docs/index.html", "docs/ru/index.html", "docs/sitemap.xml", "README.md"} {
 		if strings.Contains(read(t, path), "glebvmx.github.io/qedran.dev") {
 			t.Errorf("obsolete Pages origin in %s", path)
+		}
+	}
+}
+
+func TestProjectLinks(t *testing.T) {
+	const github = "https://github.com/glebvmx/"
+	const ip = github + "ip-prefix/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/"
+	page := read(t, "docs/index.html")
+	for _, path := range []string{"docs/index.html", "README.md"} {
+		doc := read(t, path)
+		if regexp.MustCompile(`github\.com/glebvmx/(rattle|rattler-(arp|switch|stp|lean|ip)|rattle-acl-engine)([^a-zA-Z0-9_.-]|$)`).MatchString(doc) {
+			t.Errorf("retired project URL in %s", path)
+		}
+		for _, file := range []string{"forward/src/lib.rt#L8-L12", "forward/specs/Lib.antt#L44-"} {
+			if !strings.Contains(doc, ip+file) {
+				t.Errorf("missing IP Prefix pin for %s in %s", file, path)
+			}
+		}
+	}
+	_, footer, found := strings.Cut(page, "<footer")
+	if !found {
+		t.Fatal("missing footer")
+	}
+	for _, link := range []string{
+		`href="` + github + `rattler">Language source`,
+		`href="` + github + `qedran.dev">Website source`,
+		`href="` + ip + `NOTICE"`,
+	} {
+		if !strings.Contains(footer, link) {
+			t.Errorf("missing footer destination %s", link)
 		}
 	}
 }
@@ -132,6 +164,11 @@ window.addEventListener("DOMContentLoaded", () => {
     return slider.valueAsNumber === n &&
       document.getElementById("count").textContent === String(n) &&
       document.getElementById("result").value === "decrement(" + n + ") → " + value &&
+      document.getElementById("incoming").textContent === String(n) &&
+      document.getElementById("decision").textContent === (n < 2 ? "Drop" : "Forward") &&
+      document.getElementById("outgoing").textContent === (n < 2 ? "—" : String(n - 1)) &&
+      [...document.querySelectorAll("[data-hops]")].every(button =>
+        button.getAttribute("aria-pressed") === String(Number(button.dataset.hops) === n)) &&
       document.querySelectorAll("pre .chosen").length === 1 &&
       document.querySelector("pre .chosen").id === (n < 2 ? "expired" : "forwarded");
   };
@@ -163,5 +200,56 @@ window.addEventListener("DOMContentLoaded", () => {
 	}
 	if !strings.Contains(string(out), `data-checked="256+5"`) {
 		t.Fatal("hop counter, branch highlighting or preset check failed")
+	}
+}
+
+
+// Render the actual homepage in same-origin frames, including widths below
+// the minimum desktop window size imposed by some Chrome versions.
+func TestResponsiveLayout(t *testing.T) {
+	dir := t.TempDir()
+	for _, file := range []string{"style.css", "example.js"} {
+		if err := os.WriteFile(filepath.Join(dir, file), []byte(read(t, "docs/"+file)), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	check := `<!doctype html><html lang="en"><body><textarea hidden id="source">` + html.EscapeString(read(t, "docs/index.html")) + `</textarea><script>
+const widths = [320, 390, 430, 768, 1440];
+for (const width of widths) {
+  const frame = document.createElement("iframe");
+  frame.width = width;
+  frame.height = 900;
+  frame.srcdoc = document.getElementById("source").textContent;
+  frame.onload = () => {
+    const doc = frame.contentDocument;
+    const root = doc.documentElement;
+    if (root.scrollWidth <= root.clientWidth &&
+        doc.getElementById("trace").offsetHeight > 0 &&
+        [...doc.querySelectorAll("nav a, footer a, .studies a")].every(a =>
+          a.offsetWidth > 0 && a.getBoundingClientRect().right <= root.clientWidth + 1)) {
+      frame.dataset.fits = width;
+    }
+  };
+  document.body.appendChild(frame);
+}
+</script></body></html>`
+	path := filepath.Join(dir, "layout.html")
+	if err := os.WriteFile(path, []byte(check), 0600); err != nil {
+		t.Fatal(err)
+	}
+	for _, theme := range []string{"light", "dark"} {
+		args := []string{"--headless", "--disable-gpu", "--user-data-dir=" + t.TempDir()}
+		if theme == "dark" {
+			args = append(args, "--force-dark-mode")
+		}
+		out, err := exec.Command("google-chrome", append(args, "--dump-dom", "file://"+path)...).Output()
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, width := range []int{320, 390, 430, 768, 1440} {
+			if !strings.Contains(string(out), fmt.Sprintf(`data-fits="%d"`, width)) {
+				t.Errorf("check layout in %s mode at %dpx", theme, width)
+			}
+		}
 	}
 }

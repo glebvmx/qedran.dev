@@ -9,11 +9,11 @@
 body { margin: 0; color: var(--ink); background: var(--paper); font: 17px/1.6 system-ui, sans-serif }
 .wrap { width: min(1140px, 88%); margin: auto }
 a { color: inherit; text-underline-offset: .23em }
-a:focus-visible, input:focus-visible { outline: 3px solid #3183e1; outline-offset: 5px }
-header, nav, .actions, footer, .file, .links a, .eyebrow { display: flex; align-items: center }
+:focus-visible { outline: 3px solid #3183e1; outline-offset: 5px }
+header, nav, .actions, footer > div, .file, .links a, .eyebrow { display: flex; align-items: center }
 header, .file, .links a { justify-content: space-between }
 header { min-height: 86px; border-bottom: 1px solid var(--line) }
-header a, .actions a, .file a, .links a { text-decoration: none; font-weight: 600 }
+header a, .actions a, .file a, .links a, .brand { text-decoration: none; font-weight: 600 }
 .brand { display: flex; gap: 8px; align-items: center; font-size: 22px; letter-spacing: -.04em }
 nav { gap: clamp(18px, 3vw, 42px); font-size: 15px }
 nav a:hover, .quiet:hover, .file a:hover { text-decoration: underline }
@@ -40,14 +40,13 @@ code, .editor { font-family: var(--mono) }
 .editor { border-radius: 12px; background: #0c2149; border: 1px solid #33456a; overflow: hidden; font-size: clamp(14px,1.3vw,17px) }
 .file, #trace, noscript { padding: 16px 24px }
 .file { background: #152d55; font-size: 14px }
-pre { margin: 0; padding: 24px; overflow: auto; line-height: 1.7 }
-.attr { color: #afc1db }
-strong { color: #92decf }
+pre { margin: 0; padding: 24px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7 }
+.dark strong { color: #92decf }
 .chosen { background: #ffcd42; color: var(--ink); outline: 2px solid #ffcd42 }
 #trace { border-top: 1px solid #33456a }
 .presets { display: flex; gap: 8px; margin-top: 10px }
-.presets button { flex: 1; min-height: 40px; background: #152d55; color: #fff; border: 1px solid #597397; border-radius: 6px; cursor: pointer; font: inherit }
-.presets button:hover, .presets button:focus-visible { background: #ffcd42; color: var(--ink) }
+.presets button { flex: 1; min-height: 44px; background: #152d55; color: #fff; border: 1px solid #597397; border-radius: 6px; cursor: pointer; font: inherit }
+.presets button:hover, .presets button:focus-visible, .presets button[aria-pressed="true"] { background: #ffcd42; color: var(--ink) }
 #trace small { display: block; margin-top: 10px; color: #afc1db; line-height: 1.5 }
 label { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0 }
 label span { min-width: 3ch; text-align: right }
@@ -57,17 +56,37 @@ output { margin-top: 12px }
 .links { border-top: 1px solid var(--line) }
 .links a { padding: 19px 4px; gap: 20px; border-bottom: 1px solid var(--line); font-size: clamp(17px,1.5vw,21px); letter-spacing: -.03em }
 .links a:hover { background: #ffecad }
-footer { gap: 24px; border-top: 1px solid var(--line); padding-block: 32px; flex-wrap: wrap; font-size: 14px }
-footer span { margin-right: auto }
+[hidden] { display: none }
+.skip { position: absolute; left: 5%; top: 0; transform: translateY(-150%); padding: 12px; background: var(--gold); color: var(--ink) }
+.skip:focus { transform: translateY(0) }
+.split > *, .hero > * { min-width: 0 }
+.route { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding-block: 18px; margin: 24px 0; border-block: 1px solid #607893; font: 14px/1.5 var(--mono); color: #c9daed }
+.route b { display: block; font-size: 1.2em; color: #fff }
+.route span { color: var(--gold); font-size: 1.4em }
+.network { padding-block: clamp(48px,7vw,95px); border-bottom: 1px solid var(--line) }
+.lead { max-width: 65ch }
+.studies { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5%; margin: 42px 0; counter-reset: studies }
+.studies li { display: flex; flex-direction: column; border-top: 2px solid currentColor; padding-top: 18px; counter-increment: studies }
+.studies li::before { content: "0" counter(studies); font: 600 14px var(--mono); color: #855500 }
+.studies h3 { margin: 8px 0 0; font-size: 26px; letter-spacing: -.04em }
+.studies h3 a { text-decoration: none }
+.studies h3 a:hover { text-decoration: underline }
+.studies li > a { margin-top: auto; padding: 8px 0; font-weight: 600 }
+.more { font-weight: 650 }
+footer { border-top: 1px solid var(--line); padding-block: 22px 36px; font-size: 15px }
+footer > div { gap: 14px 26px; flex-wrap: wrap; padding: 12px 0 }
+footer > div > :first-child { margin-right: auto }
+footer > div + div { font-size: 14px }
+footer a { padding-block: 5px }
 @media (max-width: 960px) {
-  .split { grid-template-columns: 1fr; gap: 36px }
+  .split, .studies { grid-template-columns: minmax(0,1fr); gap: 32px }
   .actions { gap: 18px }
   .editor { font-size: clamp(13px,1.95vw,17px) }
 }
 @media (max-width: 740px) {
   header { min-height: 68px }
   nav { gap: 16px; font-size: 14px }
-  nav a:first-child { display: none }
+  nav a { padding-block: 10px }
   .hero { grid-template-columns: 1fr; gap: 18px; text-align: center }
   .hero .eyebrow { display: none }
   .actions { justify-content: center; flex-wrap: wrap }
@@ -75,22 +94,28 @@ footer span { margin-right: auto }
   .slogan { margin: auto }
   .actions { margin-top: 25px; font-size: 15px }
   .button { padding: 12px 16px; gap: 15px }
-  .drawing { grid-row: 1; width: min(100%,212px); margin: auto }
+  .drawing { width: min(100%,150px); margin: 8px auto 0 }
   .file, #trace, pre { padding: 16px }
-  footer { gap: 14px }
-  footer span { width: 100% }
+  footer > div { gap: 10px 18px }
+  footer > div > :first-child { width: 100% }
 }
 @media (max-width: 480px) {
-  nav .repo { display: none }
+  header { flex-wrap: wrap; padding-top: 12px }
+  nav { width: 100%; justify-content: space-between; gap: 6px; font-size: 13px }
   .eyebrow { font-size: 11px; letter-spacing: .08em }
   .actions { gap: 14px; font-size: 14px }
-  pre { font-size: clamp(10px,2.65vw,13px); padding: 15px 10px }
+  pre { font-size: 12px; padding: 16px 10px }
+  .file { font-size: 12px; padding: 12px 10px }
+  .presets { gap: 4px }
+  .presets button { padding-inline: 2px }
+  .route { font-size: 12px }
 }
 
 @media (prefers-color-scheme: dark) {
   body { background: #0d1117; color: #f0f6fc }
   .brand img { content: url("./brand/micro-dark.svg") }
   .button, .links a:hover { color: var(--ink) }
+  .studies li::before { color: var(--gold) }
   .dark { background: #102743 }
   :root { --line: #354357 }
 }
