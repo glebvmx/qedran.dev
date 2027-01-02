@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Qedran — Systems Programming for AI Agents with AnTT Proofs</title>
-<meta name="description" content="Explore Qedran, a systems programming language for AI agents. See how AnTT checks specific properties of an IP forwarding example under stated assumptions.">
+<meta name="description" content="Write systems code with Qedran, explore an IP forwarding contract and follow its AnTT proofs. Find the language guide, networking libraries and source code.">
+<meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://qedran.dev/">
 <meta property="og:title" content="Qedran — Systems Programming for AI Agents with AnTT Proofs">
-<meta property="og:description" content="Explore Qedran, a systems programming language for AI agents. See how AnTT checks specific properties of an IP forwarding example under stated assumptions.">
+<meta property="og:description" content="Write systems code with Qedran, explore an IP forwarding contract and follow its AnTT proofs. Find the language guide, networking libraries and source code.">
 <meta property="og:site_name" content="Qedran">
 <meta property="og:locale" content="en_US">
 <meta property="og:type" content="website">
@@ -38,7 +39,7 @@
       "@id": "https://qedran.dev/#webpage",
       "url": "https://qedran.dev/",
       "name": "Qedran — Systems Programming for AI Agents with AnTT Proofs",
-      "description": "Explore Qedran, a systems programming language for AI agents. See how AnTT checks specific properties of an IP forwarding example under stated assumptions.",
+      "description": "Write systems code with Qedran, explore an IP forwarding contract and follow its AnTT proofs. Find the language guide, networking libraries and source code.",
       "inLanguage": "en",
       "isPartOf": {
         "@id": "https://qedran.dev/#website"
@@ -88,23 +89,25 @@
 </script>
 </head>
 <body id="top">
+<a class="skip" href="#main">Skip to content</a>
 <header class="wrap">
 <a class="brand" href="#top"><img src="./brand/icon-32.png" width="32" height="32" alt=""> Qedran</a>
 <nav aria-label="Main">
 <a href="#example">Example</a>
-<a href="#read">Resources</a>
+<a href="#network">Networking</a>
+<a href="#read">Docs</a>
 <a class="repo" href="https://github.com/glebvmx/rattler">GitHub ↗</a>
 </nav>
 </header>
-<main>
+<main id="main">
 <section class="hero wrap" aria-labelledby="name">
 <div class="intro">
-<p class="eyebrow"><i></i> Systems programming</p>
+<p class="eyebrow"><i></i> Systems programming language</p>
 <h1 id="name">Designed for AI. <span>Verified by mathematics.</span></h1>
-<p class="slogan">Qedran is a systems programming language for AI agents. AnTT checks proofs of specific properties under stated assumptions. Full compiler correctness remains open.</p>
+<p class="slogan">Qedran lets AI agents write systems code and specify what it must do. AnTT checks proofs of those properties under stated assumptions.</p>
 <div class="actions">
-<a class="button" href="https://github.com/glebvmx/rattler#quick-start">Get started <span>→</span></a>
-<a class="quiet" href="#example">Explore the code ↓</a>
+<a class="button" href="https://github.com/glebvmx/rattler#quick-start">Quick start <span aria-hidden="true">→</span></a>
+<a class="quiet" href="#example">Try the example ↓</a>
 </div>
 </div>
 <div class="drawing">
@@ -114,18 +117,25 @@
 </picture>
 </div>
 </section>
-<section id="example" class="dark">
+<section id="example" class="dark" aria-labelledby="hop-title">
 <div class="wrap split">
 <div>
 <p class="eyebrow"><i></i> IP Prefix · Forwarding</p>
-<h2>One more hop?</h2>
-<p>Each router uses one hop from a packet’s budget. The <strong>IP Prefix</strong> library checks the IPv4 TTL or IPv6 Hop Limit before subtracting one.</p>
-<p>Try <code>1</code>, then <code>2</code>. At zero or one, the counter expires. At two, the function returns one remaining hop.</p>
-<p>The <code>ensures</code> clause ties the result to <a href="https://github.com/glebvmx/rattler-ip/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/forward/specs/Lib.antt#L9-L10">the specification</a>. The AnTT lemmas <a href="https://github.com/glebvmx/rattler-ip/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/forward/specs/Lib.antt#L44-L45">expires</a> and <a href="https://github.com/glebvmx/rattler-ip/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/forward/specs/Lib.antt#L47-L48">forwarded</a> cover the counter rule. Routing and packet delivery are outside that claim.</p>
+<h2 id="hop-title">One more hop?</h2>
+<p>A router must decide whether a packet has enough hops left. The <strong>IP Prefix</strong> library checks the IPv4 TTL or IPv6 Hop Limit before subtracting one.</p>
+<p>Try <code>1</code>, then <code>2</code>. A count of zero or one expires. A count of two leaves one hop.</p>
+<div class="route" id="route" aria-hidden="true" hidden>
+  <div>Incoming<b id="incoming">2</b></div>
+  <span>→</span>
+  <div>Router<b id="decision">Forward</b></div>
+  <span id="arrow">→</span>
+  <div>Outgoing<b id="outgoing">1</b></div>
+</div>
+<p>The <code>ensures</code> clause ties the result to <a href="https://github.com/glebvmx/ip-prefix/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/forward/specs/Lib.antt#L9-L10">the specification</a>. The AnTT lemmas <a href="https://github.com/glebvmx/ip-prefix/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/forward/specs/Lib.antt#L44-L45">expires</a> and <a href="https://github.com/glebvmx/ip-prefix/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/forward/specs/Lib.antt#L47-L48">forwarded</a> cover the counter rule. Routing and packet delivery are outside that claim.</p>
 </div>
 <div class="editor">
-<div class="file"><span><b>∎</b> forward/src/lib.rt</span><a href="https://github.com/glebvmx/rattler-ip/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/forward/src/lib.rt#L8-L12">Source ↗</a></div>
-<pre><code><span class="kw">pub fn</span> <strong>decrement</strong>(hops: u8) -&gt; Option&lt;u8&gt;
+<div class="file"><span><b>∎</b> forward/src/lib.rt</span><a href="https://github.com/glebvmx/ip-prefix/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/forward/src/lib.rt#L8-L12">Source ↗</a></div>
+<pre tabindex="0" aria-label="IP Prefix decrement function"><code><span class="kw">pub fn</span> <strong>decrement</strong>(hops: u8) -&gt; Option&lt;u8&gt;
     <span class="kw">ensures</span> { result ≡ specs.next hops }
 {
     <span class="kw">if</span> hops &lt;= 1 {
@@ -135,7 +145,7 @@
     }
 }</code></pre>
 <div id="trace" hidden>
-<label for="hops">Hops <input id="hops" type="range" min="0" max="255" value="2"><span id="count">2</span></label>
+<label for="hops">Hops <input id="hops" type="range" min="0" max="255" value="2"><span id="count" aria-hidden="true">2</span></label>
 <div class="presets" role="group" aria-label="Try a hop count">
 <button type="button" data-hops="0">0</button>
 <button type="button" data-hops="1">1</button>
@@ -144,31 +154,65 @@
 <button type="button" data-hops="255">255</button>
 </div>
 <output for="hops" id="result"></output>
-<small>JavaScript illustration. The browser does not run AnTT.</small>
+<small>This JavaScript model illustrates the rule. AnTT runs separately.</small>
 </div>
 <noscript>decrement(1) → None · decrement(2) → Some(1)</noscript>
 </div>
 </div>
 </section>
-<section id="read" class="wrap split">
-<div><p class="eyebrow"><i></i> Resources</p>
-<h2>Under the hood</h2>
-<p>Qedran is an independent research language derived from <a href="https://github.com/anthropics/rattle">Anthropic’s Rattle</a>. It is not affiliated with or endorsed by Anthropic.</p>
-<p>Earlier articles and releases use the name Rattler. Check the command names and build instructions for your specific revision.</p></div>
+<section class="wrap network" id="network" aria-labelledby="network-title">
+<p class="eyebrow"><i></i> Networking</p>
+<h2 id="network-title">From a frame to a route</h2>
+<p class="lead">Follow a packet through three library examples. Each proof covers a particular operation and its assumptions. Full compiler correctness remains open.</p>
+<ol class="studies">
+  <li>
+    <h3><a href="https://github.com/glebvmx/l2-switch">L2 Switch ↗</a></h3>
+    <p>Which ports should get a copy of an Ethernet frame? Check how VLAN membership and port isolation constrain forwarding.</p>
+    <a href="https://github.com/glebvmx/l2-switch/blob/fc489b89c1743c26d6d8993af1f19496a25aa110/bridge/proofs/Pipeline.antt#L265-L332">Forwarding proof ↗</a>
+  </li>
+  <li>
+    <h3><a href="https://github.com/glebvmx/arp">ARP ↗</a></h3>
+    <p>Can a 28-byte ARP message survive encoding and decoding unchanged? The general variable-width round trip has test coverage only.</p>
+    <a href="https://github.com/glebvmx/arp/blob/4a516abf34fe4b6f30ab2488296ebcd3af2a7ad6/proofs/Codec.antt">Codec proof ↗</a>
+  </li>
+  <li>
+    <h3><a href="https://github.com/glebvmx/ip-prefix">IP Prefix ↗</a></h3>
+    <p>When several routes match an address, the longest prefix wins. Compare the search specification with the hop counter above.</p>
+    <a href="https://github.com/glebvmx/ip-prefix/blob/611a1ca292c5351f62732418ceba5be52feb767c/specs/Search.antt">Search specification ↗</a>
+  </li>
+</ol>
+<p class="more"><a href="https://glebvmx.github.io/projects/rattler/#verification">All seven studies and their limits ↗</a></p>
+<p><a href="https://github.com/glebvmx/qedran-nos">Qedran NOS</a> is an experimental router. Integration with these libraries is planned.</p>
+</section>
+<section id="read" class="wrap split" aria-labelledby="docs-title">
+<div>
+<p class="eyebrow"><i></i> Documentation</p>
+<h2 id="docs-title">Start with a contract</h2>
+<p>Read the guide for syntax, then check the build instructions for your revision. Earlier articles use the name Rattler.</p>
+<p>Qedran is an independent project derived from <a href="https://github.com/anthropics/rattle">Anthropic’s Rattle</a>. It has no official affiliation with Anthropic.</p>
+</div>
 <div class="links">
+<a href="https://github.com/glebvmx/rattler/blob/main/rattle/docs/GUIDE.md">Language guide <span>↗</span></a>
+<a href="https://github.com/glebvmx/rattler/blob/main/BUILD.md">Build from source <span>↗</span></a>
+<a href="https://github.com/glebvmx/rattler/blob/main/VERIFICATION.md">Verification results and limits <span>↗</span></a>
+<a href="https://github.com/glebvmx/rattler/blob/main/ROADMAP.md">Roadmap <span>↗</span></a>
 <a href="https://glebvmx.github.io/rattler/articles/what-is-rattler-lang/">Language overview <span>↗</span></a>
 <a href="https://glebvmx.github.io/rattler/articles/rattler-antt/">Proofs with AnTT <span>↗</span></a>
-<a href="https://github.com/glebvmx/rattler/blob/main/BUILD.md">Building from source <span>↗</span></a>
-<a href="https://github.com/glebvmx/rattler/blob/main/VERIFICATION.md">Verification results and limits <span>↗</span></a>
-<a href="https://github.com/glebvmx/rattler/blob/develop/ROADMAP.md">Roadmap <span>↗</span></a>
 </div>
 </section>
 </main>
 <footer class="wrap">
-<span><a href="https://github.com/glebvmx/rattler-ip/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/NOTICE">IP Prefix example © 2026 glebvmx</a></span>
-<a href="./LICENSE.txt">Apache-2.0</a>
-<a href="./NOTICE.txt">NOTICE</a>
-<a href="https://github.com/glebvmx/qedran.dev">Site source ↗</a>
+  <div>
+    <a class="brand" href="#top"><img src="./brand/icon-32.png" width="32" height="32" alt=""> Qedran</a>
+    <a href="https://github.com/glebvmx/rattler">Language source ↗</a>
+    <a href="https://github.com/glebvmx/qedran.dev">Website source ↗</a>
+    <a href="https://github.com/glebvmx">Maintainer ↗</a>
+  </div>
+  <div>
+    <a href="https://github.com/glebvmx/ip-prefix/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/NOTICE">IP Prefix example © 2026 glebvmx</a>
+    <a href="./LICENSE.txt">Apache-2.0</a>
+    <a href="./NOTICE.txt">Attribution</a>
+  </div>
 </footer>
 </body>
 </html>
