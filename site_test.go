@@ -103,6 +103,8 @@ func TestPublicRoutes(t *testing.T) {
 		"/source":       source,
 		"/guide":        source + "/blob/main/rattle/docs/GUIDE.md",
 		"/verification": source + "/blob/main/VERIFICATION.md",
+		"/build":        source + "/blob/main/BUILD.md",
+		"/roadmap":      source + "/blob/main/ROADMAP.md",
 		"/upstream":     source + "/blob/main/UPSTREAM.md",
 		"/studies":      "https://glebvmx.github.io/projects/qedran/",
 	} {
@@ -110,7 +112,14 @@ func TestPublicRoutes(t *testing.T) {
 			t.Errorf("wrong destination for %s", path)
 		}
 	}
-	for _, revision := range []string{"870cd5bbcc6445da06e9d449a4e2fb3d9618dbf6", "d02b2e56673c5f1bb1422342b45fdbc02d642bc8"} {
+	const study = "870cd5bbcc6445da06e9d449a4e2fb3d9618dbf6"
+	for _, filename := range []string{"UPSTREAM.md", "VERIFICATION.md"} {
+		file := study + "/" + filename
+		if routes["/source/"+file] != source+"/blob/"+file {
+			t.Errorf("wrong source for %s", file)
+		}
+	}
+	for _, revision := range []string{study, "d02b2e56673c5f1bb1422342b45fdbc02d642bc8"} {
 		file := revision + "/docs/ECOSYSTEM.md"
 		if routes["/source/"+file] != source+"/blob/"+file+"#built-with-rattler" {
 			t.Errorf("missing ecosystem pin or fragment for %s", revision)
@@ -120,7 +129,15 @@ func TestPublicRoutes(t *testing.T) {
 	if !strings.Contains(page, `href="https://github.com/anthropics/rattle">Anthropic’s Rattle</a>`) {
 		t.Error("missing upstream attribution")
 	}
-	for _, name := range []string{"overview", "language-design", "antt"} {
+	if !strings.Contains(page, `href="https://qedran.dev/studies#verification"`) {
+		t.Error("missing verification section link")
+	}
+	const ip = "https://github.com/glebvmx/ip-prefix/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/forward/"
+	for name, files := range map[string][]string{
+		"overview":        {"src/lib.rt#L8-L12", "specs/Lib.antt#L9-L10"},
+		"language-design": {"src/lib.rt#L8-L12"},
+		"antt":            {"src/lib.rt#L8-L12", "specs/Lib.antt#L9-L10", "specs/Lib.antt#L44-L45", "specs/Lib.antt#L47-L48"},
+	} {
 		path := "/articles/" + name
 		canonical := base + "articles/" + name
 		article := read(t, "docs"+path+".html")
@@ -131,6 +148,11 @@ func TestPublicRoutes(t *testing.T) {
 			!strings.Contains(page, `href="`+canonical+`"`) ||
 			!strings.Contains(read(t, "docs/sitemap.xml"), "<loc>"+canonical+"</loc>") {
 			t.Errorf("inconsistent article URL %s", canonical)
+		}
+		for _, file := range files {
+			if !strings.Contains(article, `href="`+ip+file+`"`) {
+				t.Errorf("missing IP Prefix pin %s in %s", file, name)
+			}
 		}
 		routes[path] = canonical
 	}
