@@ -16,7 +16,7 @@ address redirects to the homepage and is excluded from the sitemap.
 
 Qedran is an independent research project derived from Anthropic’s Rattle.
 It has no official affiliation with Anthropic. The [language repository](https://qedran.dev/source) contains the compiler and proof assistant.
-The site links to the [language guide](https://qedran.dev/guide),
+The [Qedran language guide](https://qedran.dev/guide) lives in `docs/guide.html`. Its interactive queue models the example in JavaScript. The site also covers
 networking libraries, pinned proofs and articles about language design.
 
 The [original logo](docs/original-logo.png) is preserved byte for byte.

@@ -123,3 +123,26 @@ footer a { padding-block: 5px }
 .reading h1 { font-size: clamp(32px, 5vw, 52px); text-wrap: balance }
 .reading h2 { margin: 1.5em 0 .6em; font-size: clamp(23px, 3vw, 30px) }
 .reading pre { border-radius: 10px; font-size: clamp(13px, 2vw, 16px) }
+
+.guide { display: grid; grid-template-columns: 220px minmax(0, 66ch); gap: 7%; justify-content: center }
+.guide nav { position: sticky; top: 32px; margin-block: clamp(36px,6vw,80px); display: grid; gap: 12px }
+.guide nav a { text-decoration: none; padding: 4px 0 }
+.guide nav a:hover { text-decoration: underline }
+.guide .eyebrow { margin-bottom: 8px }
+.guide h1 { margin-top: 0 }
+.guide section { scroll-margin-top: 24px }
+.guide section + section { border-top: 1px solid var(--line); margin-top: 40px }
+.guide pre { font-size: clamp(12px, 1.6vw, 15px) }
+#queue { border-top: 1px solid #33456a; padding: clamp(12px, 3vw, 24px) }
+#queue small { display: block; margin-top: 12px; color: #afc1db }
+.slots { display: flex; gap: 5px; margin-bottom: 12px }
+.slots i { flex: 1; height: 18px; border: 1px solid #92decf; border-radius: 3px }
+.slots .occupied { background: #92decf }
+@media (max-width: 960px) {
+  .guide { display: flex; flex-direction: column; max-width: 66ch }
+  .guide aside { display: contents }
+  .guide nav { position: static; margin: 24px 0 0; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px 12px; font-size: 14px }
+  .guide nav .eyebrow { grid-column: span 2 }
+  .guide nav a { padding: 8px 0; overflow-wrap: anywhere }
+  .guide .presets { display: grid; grid-template-columns: 1fr 1fr }
+}
