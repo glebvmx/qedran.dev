@@ -62,14 +62,19 @@ func TestProjectLinks(t *testing.T) {
 			}
 		}
 	}
-	_, footer, found := strings.Cut(page, "<footer")
+	const source = ip + "forward/src/lib.rt#L8-L12"
+	body, footer, found := strings.Cut(page, "<footer")
 	if !found {
 		t.Fatal("missing footer")
+	}
+	if !strings.Contains(body, `href="`+source+`">Source ↗</a>`) {
+		t.Error("the code example must link to the pinned decrement function")
 	}
 	for _, link := range []string{
 		`href="` + github + `rattler">Language source`,
 		`href="` + github + `qedran.dev">Website source`,
-		`href="` + ip + `NOTICE"`,
+		`href="` + source + `">IP Prefix example</a>`,
+		`href="./NOTICE.txt">Attribution</a>`,
 	} {
 		if !strings.Contains(footer, link) {
 			t.Errorf("missing footer destination %s", link)
@@ -144,7 +149,7 @@ func TestHomepage(t *testing.T) {
 		`property="og:url" content="` + base + `"`, `property="og:image" content="` + base + `brand/social-1200x630.png"`,
 		"Designed for AI. <span>Verified by mathematics.</span>", "Quod Erat Demonstrandum.", "Full compiler correctness remains open.",
 		`<div id="trace">`, "decrement(2) → Some(1)", `id="forwarded" class="chosen"`,
-		"IP Prefix example © 2026 glebvmx", "forward/specs/Lib.antt#L44-L45", "forward/specs/Lib.antt#L47-L48",
+		`IP Prefix example</a> © 2026 glebvmx`, "forward/specs/Lib.antt#L44-L45", "forward/specs/Lib.antt#L47-L48",
 	} {
 		if !strings.Contains(string(out), want) {
 			t.Errorf("missing rendered content %q", want)
