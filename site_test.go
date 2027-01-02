@@ -62,14 +62,18 @@ func TestProjectLinks(t *testing.T) {
 			}
 		}
 	}
-	_, footer, found := strings.Cut(page, "<footer")
+	const source = ip + "forward/src/lib.rt#L8-L12"
+	body, footer, found := strings.Cut(page, "<footer")
 	if !found {
 		t.Fatal("missing footer")
+	}
+	if !strings.Contains(body, `href="`+source+`">Source ↗</a>`) {
+		t.Error("the code example must link to the pinned decrement function")
 	}
 	for _, link := range []string{
 		`href="` + github + `rattler">Language source`,
 		`href="` + github + `qedran.dev">Website source`,
-		`href="` + ip + `forward/src/lib.rt#L8-L12">IP Prefix example</a>`,
+		`href="` + source + `">IP Prefix example</a>`,
 		`href="./NOTICE.txt">Attribution</a>`,
 	} {
 		if !strings.Contains(footer, link) {
